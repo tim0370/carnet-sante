@@ -4,8 +4,10 @@ import { esc, fr, ic, fmtDate, today, dans, heure, go, setRender, render, toast,
 import { viewFiche, viewModifier, viewItem, ficheVide } from './fiche.js';
 import { viewDocs, viewDoc, viewDocEdit } from './documents.js';
 import { viewRdvs, viewRdv, viewRdvEdit, prochainRdv, titreRdv, quand } from './rdv.js';
+import { quitterGrand } from './fiche.js';
+import { blocDuJour, blocRappels, viewDouleur, viewRappels, viewRappel, viewParcours, viewMedecins } from './suivi.js';
 
-export const VERSION = '2';
+export const VERSION = '3';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------
@@ -30,13 +32,18 @@ function viewAccueil() {
       <span class="s">${esc(quand(r))}</span>
       ${aPoser ? `<span class="s accent">${aPoser} question${aPoser > 1 ? 's' : ''} à poser</span>` : '<span class="s accent">Préparer mes questions</span>'}
     </button>` : ''}
+  ${ficheVide() ? '' : blocDuJour({ accueil: true })}
+  ${blocRappels()}
+  <h2 class="titre-ic">Mon carnet</h2>
   <div class="tiles">
-    <button class="tile" data-go="#docs">${ic('doc')}<b>Mes documents</b><span>${nbDocs ? nbDocs + ' document' + (nbDocs > 1 ? 's' : '') : 'Prendre en photo'}</span></button>
-    <button class="tile" data-go="#rdvs">${ic('cal')}<b>Mes rendez-vous</b><span>${r ? 'Le prochain : ' + esc(fmtDate(r.date, { sansAnnee: true })) : 'Aucun de prévu'}</span></button>
-    <button class="tile" data-go="#modifier">${ic('edit')}<b>Modifier ma fiche</b><span>Maladies, médicaments…</span></button>
-    <button class="tile" data-go="#reglages">${ic('reglages')}<b>Réglages</b><span>Texte, sauvegarde</span></button>
+    <button class="tile t-sable" data-go="#docs"><span class="rond">${ic('doc')}</span><b>Mes documents</b><span>${nbDocs ? nbDocs + ' document' + (nbDocs > 1 ? 's' : '') : 'Prendre en photo'}</span></button>
+    <button class="tile t-vert" data-go="#rdvs"><span class="rond">${ic('cal')}</span><b>Mes rendez-vous</b><span>${r ? 'Le prochain : ' + esc(fmtDate(r.date, { sansAnnee: true })) : 'Aucun de prévu'}</span></button>
+    <button class="tile t-bleu" data-go="#medecins"><span class="rond">${ic('medecin')}</span><b>Mes médecins</b><span>${state.medecins.length ? state.medecins.length + ' médecin' + (state.medecins.length > 1 ? 's' : '') + ' à appeler' : 'Leurs numéros'}</span></button>
+    <button class="tile t-rose" data-go="#douleur"><span class="rond">${ic('douleur')}</span><b>Ma douleur</b><span>Jour après jour</span></button>
+    <button class="tile t-prune" data-go="#parcours"><span class="rond">${ic('parcours')}</span><b>Mon parcours</b><span>Tout, dans l’ordre</span></button>
+    <button class="tile t-gris" data-go="#reglages"><span class="rond">${ic('reglages')}</span><b>Réglages</b><span>Texte, sauvegarde</span></button>
   </div>
-  ${rappelSauv ? `<button class="card rappel" data-go="#reglages">${ic('save')}<span class="grow"><b>Pensez à faire une sauvegarde</b><span class="s">${state.sauvegarde ? 'La dernière date du ' + esc(fmtDate(state.sauvegarde)) : 'Pour ne rien perdre si le téléphone casse'}</span></span></button>` : ''}
+  ${rappelSauv ? `<div class="card rappel">${ic('save')}<span class="grow"><b>Pensez à faire une sauvegarde</b><span class="s">${state.sauvegarde ? 'La dernière date du ' + esc(fmtDate(state.sauvegarde)) + '. ' : ''}Envoyez-la à votre fils : si le téléphone casse, rien ne sera perdu.</span><button class="btn btn-main" data-act="sauver">${ic('share')} Faire la sauvegarde</button></span></div>` : ''}
   <p class="signature">${ic('heart')}Fait par ton fils d’amour</p>`;
 }
 
@@ -60,9 +67,9 @@ function viewReglages() {
   <h2>Sauvegarde</h2>
   <div class="card stack">
     <p>Vos informations sont gardées uniquement dans ce téléphone. Elles ne sont envoyées nulle part.</p>
-    <p>Faites une sauvegarde de temps en temps : si le téléphone est perdu, cassé ou changé, elle permet de tout retrouver. Envoyez ensuite le fichier à un proche, ou gardez-le sur un ordinateur.</p>
+    <p>Faites une sauvegarde de temps en temps et envoyez-la à votre fils (WhatsApp, mail…) : si le téléphone est perdu, cassé ou changé, elle permet de tout retrouver.</p>
     <p class="s">${state.sauvegarde ? 'Dernière sauvegarde : ' + esc(fmtDate(state.sauvegarde)) : 'Aucune sauvegarde pour l’instant.'}</p>
-    <button class="btn btn-main" data-act="sauver">${ic('save')} Créer une sauvegarde</button>
+    <button class="btn btn-main" data-act="sauver">${ic('save')} Créer et envoyer une sauvegarde</button>
     <button class="btn btn-line" data-act="restaurer">${ic('upload')} Ouvrir une sauvegarde</button>
   </div>
   <h2>Ma fiche sur papier</h2>
@@ -117,7 +124,7 @@ ACTIONS.restaurer = () => {
     if (!f) return;
     try {
       const d = lireSauvegarde(await f.text());
-      const n = ['maladies', 'traitements', 'documents', 'rdv'].reduce((s, k) => s + (d.state[k]?.length || 0), 0);
+      const n = ['maladies', 'traitements', 'documents', 'rdv', 'rappels'].reduce((s, k) => s + (d.state[k]?.length || 0), 0);
       const ok = d.ajout
         ? await confirmer({ titre: 'Ajouter ces informations à votre carnet ?', texte: `${n} élément${n > 1 ? 's' : ''} seront ajoutés. Rien ne sera effacé.`, oui: 'Ajouter' })
         : await confirmer({ titre: 'Remplacer tout le carnet ?', texte: `Le carnet sera remplacé par la sauvegarde${d.date ? ' du ' + fmtDate(d.date.slice(0, 10)) : ''}. Ce qui est dans le téléphone en ce moment sera effacé.`, oui: 'Remplacer', danger: true });
@@ -141,10 +148,12 @@ const ROUTES = {
   '': viewAccueil, fiche: viewFiche, modifier: viewModifier, item: viewItem,
   docs: viewDocs, doc: viewDoc, docedit: viewDocEdit,
   rdvs: viewRdvs, rdv: viewRdv, rdvedit: viewRdvEdit, reglages: viewReglages,
+  douleur: viewDouleur, rappels: viewRappels, rappel: viewRappel, parcours: viewParcours, medecins: viewMedecins,
 };
 
 function afficher(garderScroll) {
   document.querySelectorAll('.dlg-bg, .zoom').forEach(e => e.remove());
+  if (!location.hash.startsWith('#fiche')) quitterGrand();
   const [r, ...args] = location.hash.slice(1).split('/').map(decodeURIComponent);
   const y = window.scrollY;
   let out;

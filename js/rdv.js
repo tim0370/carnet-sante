@@ -1,7 +1,38 @@
 // Rendez-vous : préparer ses questions avant, noter ce que le médecin a dit après.
 // Un rendez-vous = { id, date, heure, medecin, lieu, motif, questions: [{ t, ok }], ressenti, cr }.
 import { state, save } from './store.js';
-import { esc, ic, uid, cap, fmtDate, today, dans, heure, head, retour, remplacer, render, toast, confirmer, champ, MOIS_COURT, ACTIONS, FORMS, INPUTS } from './ui.js';
+import { esc, ic, uid, cap, fmtDate, today, isoDate, dans, heure, head, retour, remplacer, render, toast, confirmer, champ, ecouter, MOIS_COURT, ACTIONS, FORMS, INPUTS } from './ui.js';
+import { bilan, phraseBilan } from './suivi.js';
+
+// « Ce qui a changé » depuis le rendez-vous précédent (ou sur 30 jours s'il n'y en a pas).
+function depuisAvant(r) {
+  const avant = state.rdv.filter(x => x !== r && x.date < r.date).sort(cmp).pop();
+  let debut = avant?.date;
+  if (!debut) { const d = new Date(); d.setDate(d.getDate() - 29); debut = isoDate(d); }
+  const fin = r.date < today() ? r.date : today();
+  const b = bilan(debut, fin);
+  if (!b) return '';
+  const notes = b.notes.slice(-4).map(([d, n]) => `${fmtDate(d, { sansAnnee: true })} : ${n}`);
+  return `<h2>Ce qui a changé ${avant ? 'depuis le ' + esc(fmtDate(avant.date)) : 'ces 30 derniers jours'}</h2>
+  <div class="card"><div class="enbref-h"><h3>Mon carnet de douleur</h3>${ecouter('#change')}</div><div id="change"><p>${esc(phraseBilan(b))}</p>${notes.length ? `<p class="s">${notes.map(esc).join('<br>')}</p>` : ''}</div></div>`;
+}
+
+// Lien vers l'agenda Google du téléphone, pré-rempli (l'agenda propose ensuite un rappel).
+function lienAgenda(r) {
+  const d = r.date.replace(/-/g, '');
+  let dates;
+  if (r.heure) {
+    const [h, m] = r.heure.split(':').map(Number);
+    const fin = new Date(2000, 0, 1, h + 1, m);
+    dates = `${d}T${r.heure.replace(':', '')}00/${d}T${String(fin.getHours()).padStart(2, '0')}${String(fin.getMinutes()).padStart(2, '0')}00`;
+  } else {
+    const n = new Date(r.date + 'T12:00:00');
+    n.setDate(n.getDate() + 1);
+    dates = `${d}/${isoDate(n).replace(/-/g, '')}`;
+  }
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: 'Rendez-vous : ' + titreRdv(r), dates, ctz: 'Europe/Paris', details: r.motif || '', location: r.lieu || '' });
+  return 'https://calendar.google.com/calendar/render?' + p;
+}
 
 export const cmp = (a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || ''));
 export const prochainRdv = () => state.rdv.filter(r => r.date >= today()).sort(cmp)[0];
@@ -39,6 +70,8 @@ export function viewRdv(id) {
     ${r.medecin && r.motif ? `<p>${esc(r.motif)}</p>` : ''}
     ${r.lieu ? `<p class="s">${esc(r.lieu)}</p>` : ''}
   </div>
+  ${futur ? `<a class="btn btn-line espace-s" href="${esc(lienAgenda(r))}" target="_blank" rel="noopener">${ic('cal')} Ajouter à mon agenda</a>` : ''}
+  ${depuisAvant(r)}
   <h2>Mes questions pour le médecin</h2>
   <p class="aide">Notez-les dès qu’elles vous viennent. Pendant le rendez-vous, touchez une question pour la cocher.</p>
   <div class="list">${questions}

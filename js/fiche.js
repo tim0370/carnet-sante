@@ -1,6 +1,8 @@
 // La fiche médicale : ce qu'elle montre à un nouveau médecin, et l'écran pour la remplir.
 import { state, save } from './store.js';
-import { esc, ic, uid, nl, fmtDate, age, today, head, retour, toast, confirmer, champ, telLien, ACTIONS, FORMS } from './ui.js';
+import { esc, ic, uid, nl, cap, fmtDate, age, today, isoDate, head, retour, toast, confirmer, champ, telLien, ecouter, arreterLecture, ACTIONS, FORMS } from './ui.js';
+import { expliquer } from './mots.js';
+import { bilan, phraseBilan } from './suivi.js';
 
 const GROUPES = [['', 'Je ne sais pas'], ...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(g => [g, g])];
 
@@ -94,9 +96,8 @@ export function viewFiche() {
 
   const maladies = state.maladies.map(m => {
     const n = nbDocs(m.id);
-    const sous = [m.depuis && 'Depuis ' + m.depuis, m.suivi && 'suivie par ' + m.suivi].filter(Boolean).join(', ');
-    const corps = `<b>${esc(m.nom)}</b>${sous ? `<span class="s">${esc(sous)}</span>` : ''}${m.notes ? `<span class="note">${nl(m.notes)}</span>` : ''}`;
-    return n ? `<button class="fitem lien" data-go="#docs/${m.id}"><span class="grow">${corps}</span><span class="nbdoc">${n} doc.${ic('chev')}</span></button>` : `<div class="fitem">${corps}</div>`;
+    const sous = cap([m.depuis && 'Depuis ' + m.depuis, m.suivi && 'suivie par ' + m.suivi].filter(Boolean).join(', '));
+    return `<div class="fitem"><b>${esc(m.nom)}</b>${sous ? `<span class="s">${esc(sous)}</span>` : ''}${m.notes ? `<span class="note">${expliquer(m.notes)}</span>` : ''}${n ? `<button class="nbdoc noprint" data-go="#docs/${m.id}">${ic('doc')}Voir ${n > 1 ? `les ${n} documents` : 'le document'}${ic('chev')}</button>` : ''}</div>`;
   }).join('');
 
   const meds = state.traitements.map(t => `<div class="fitem"><b>${esc(t.nom)}${t.dose ? ` <span class="dose">${esc(t.dose)}</span>` : ''}</b>${t.quand || t.pour ? `<span class="s">${esc([t.quand, t.pour && 'pour ' + t.pour].filter(Boolean).join(' · '))}</span>` : ''}</div>`).join('');
@@ -105,6 +106,8 @@ export function viewFiche() {
   const urg = state.urgence.map(u => `<div class="fitem"><b>${esc(u.nom)}</b>${u.lien ? `<span class="s">${esc(u.lien)}</span>` : ''}${telLien(u.tel)}</div>`).join('');
 
   return head('Ma fiche', '#', modifier) + `
+  <button class="btn btn-main noprint" data-act="grand">${ic('grand')} Montrer en grand au médecin</button>
+  <section class="card enbref"><div class="enbref-h"><h3>En bref</h3>${ecouter('#enbref')}</div><ul id="enbref" class="bref">${enBref().map(([k, v, fort]) => `<li${fort ? ' class="fort"' : ''}>${k ? `<b>${esc(k)} :</b> ` : '<b>'}${esc(v)}${k ? '' : '</b>'}</li>`).join('')}</ul></section>
   <article class="fiche">
     <div class="fiche-id">
       <h2>${esc(nom || 'Mon nom')}</h2>
@@ -124,6 +127,51 @@ export function viewFiche() {
 }
 
 ACTIONS.imprimer = () => window.print();
+
+// L'essentiel en quelques phrases, pour un médecin pressé (et pour l'écouter).
+export function enBref() {
+  const i = state.identite;
+  const a = age(i.naissance);
+  const l = [];
+  l.push(['', [i.prenom, i.nom].filter(Boolean).join(' ') + (a !== null ? `, ${a} ans` : '')]);
+  l.push(['Allergie', state.allergies.length ? state.allergies.map(x => x.quoi).join(', ') : 'aucune connue', state.allergies.length > 0]);
+  if (state.maladies.length) l.push(['Maladies', state.maladies.map(m => m.nom).join(', ')]);
+  l.push(['Médicaments', state.traitements.length ? state.traitements.map(t => [t.nom, t.dose].filter(Boolean).join(' ')).join(', ') : 'aucun en ce moment']);
+  const op = state.operations.find(o => o.quand) || state.operations[0];
+  if (op) l.push(['Opération', op.quoi + (op.quand ? ', ' + op.quand : '')]);
+  const d = new Date(); d.setDate(d.getDate() - 29);
+  const b = bilan(isoDate(d));
+  if (b) l.push(['Douleur sur 30 jours', phraseBilan(b).replace('Douleur moyenne : ', '')]);
+  return l;
+}
+
+// Mode « montrer au médecin » : texte plus grand, écran qui ne s'éteint pas.
+let verrou = null;
+ACTIONS.grand = async () => {
+  document.body.classList.add('grand');
+  window.scrollTo(0, 0);
+  if (!document.querySelector('.grand-x')) {
+    const b = document.createElement('button');
+    b.className = 'grand-x';
+    b.dataset.act = 'petit';
+    b.innerHTML = `${ic('close')}<span>Quitter le mode grand</span>`;
+    document.body.appendChild(b);
+  }
+  try { verrou = await navigator.wakeLock?.request('screen'); } catch { verrou = null; }
+};
+export function quitterGrand() {
+  document.body.classList.remove('grand');
+  document.querySelector('.grand-x')?.remove();
+  verrou?.release?.().catch(() => {});
+  verrou = null;
+  arreterLecture();
+}
+ACTIONS.petit = quitterGrand;
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && document.body.classList.contains('grand')) {
+    try { verrou = await navigator.wakeLock?.request('screen'); } catch { /* pas grave */ }
+  }
+});
 
 // ---------- Remplir la fiche ----------
 export function viewModifier() {

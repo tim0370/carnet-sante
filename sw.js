@@ -1,10 +1,10 @@
 // Fonctionnement hors ligne (https uniquement, désactivé en local).
 // Avec internet : on prend toujours la dernière version en ligne (et on la garde de côté).
 // Sans internet : on sert la copie gardée. Augmenter VERSION et tenir FILES à jour à chaque nouveau fichier.
-const VERSION = 'carnet-2';
+const VERSION = 'carnet-3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/ui.js', 'js/store.js', 'js/fiche.js', 'js/documents.js', 'js/rdv.js',
+  'js/app.js', 'js/ui.js', 'js/store.js', 'js/fiche.js', 'js/documents.js', 'js/rdv.js', 'js/suivi.js', 'js/mots.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

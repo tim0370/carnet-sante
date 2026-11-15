@@ -2,7 +2,8 @@
 // Un document = { id, titre, date, type, maladie (id), resume, pages: [{ id, mime }] }.
 // Chaque page photo est gardée deux fois : en grand (id) et en miniature (id + '_t').
 import { state, save, putFichier, delFichier, getFichier } from './store.js';
-import { esc, ic, uid, nl, fmtDate, head, go, retour, remplacer, toast, confirmer, champ, hydrater, oublier, ACTIONS, FORMS } from './ui.js';
+import { esc, ic, uid, nl, fmtDate, head, go, retour, remplacer, toast, confirmer, champ, hydrater, oublier, ecouter, simple, ACTIONS, FORMS, INPUTS } from './ui.js';
+import { expliquer } from './mots.js';
 
 export const TYPES = ['Compte rendu', 'Analyse de sang', 'Radio, scanner, IRM', 'Ordonnance', 'Courrier', 'Autre'];
 const PDF = 'application/pdf';
@@ -28,11 +29,21 @@ export function viewDocs(filtre = '') {
     ? `<div class="chips">${choix.map(([v, l]) => `<button class="chip${v === filtre ? ' on' : ''}" data-act="filtre" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>` : '';
 
   const liste = docs.length
-    ? `<div class="list">${docs.map(d => `<button class="row doc" data-go="#doc/${d.id}">${vignette(d)}<span class="grow"><span class="t">${esc(d.titre)}</span><span class="s">${esc([d.type, fmtDate(d.date)].filter(Boolean).join(' · '))}</span>${!filtre && nomMaladie(d.maladie) ? `<span class="tag">${esc(nomMaladie(d.maladie))}</span>` : ''}</span>${ic('chev', 'chev')}</button>`).join('')}</div>`
+    ? `<div class="list" id="liste-docs">${docs.map(d => `<button class="row doc" data-go="#doc/${d.id}" data-q="${esc(simple([d.titre, d.type, d.resume, nomMaladie(d.maladie), fmtDate(d.date)].join(' ')))}">${vignette(d)}<span class="grow"><span class="t">${esc(d.titre)}</span><span class="s">${esc([d.type, fmtDate(d.date)].filter(Boolean).join(' · '))}</span>${!filtre && nomMaladie(d.maladie) ? `<span class="tag">${esc(nomMaladie(d.maladie))}</span>` : ''}</span>${ic('chev', 'chev')}</button>`).join('')}</div>`
     : `<div class="empty">${ic('doc')}<p>${state.documents.length ? 'Aucun document ici pour l’instant.' : 'Aucun document pour l’instant.<br>Prenez en photo vos comptes rendus, analyses et ordonnances : vous les aurez toujours sur vous.'}</p></div>`;
 
-  return head('Mes documents', '#') + `<button class="btn btn-main" data-act="nouveauDoc" data-m="${esc(filtre === 'autres' ? '' : filtre)}">${ic('camera')} Ajouter un document</button>${chips}${liste}`;
+  const recherche = state.documents.length > 4
+    ? `<label class="cherche">${ic('search')}<input type="search" data-in="chercheDoc" placeholder="Chercher : IRM, pancréas, 2024…" autocomplete="off" aria-label="Chercher un document"></label>` : '';
+  return head('Mes documents', '#') + `<button class="btn btn-main" data-act="nouveauDoc" data-m="${esc(filtre === 'autres' ? '' : filtre)}">${ic('camera')} Ajouter un document</button>${recherche}${chips}${liste}<p class="muted center rien" hidden>Aucun document ne correspond.</p>`;
 }
+INPUTS.chercheDoc = el => {
+  const mots = simple(el.value).split(/\s+/).filter(Boolean);
+  let n = 0;
+  document.querySelectorAll('#liste-docs .doc').forEach(r => { const ok = mots.every(m => r.dataset.q.includes(m)); r.hidden = !ok; if (ok) n++; });
+  const l = document.getElementById('liste-docs');
+  if (l) l.hidden = !n;
+  document.querySelector('.rien')?.toggleAttribute('hidden', !!n);
+};
 ACTIONS.filtre = el => remplacer('#docs' + (el.dataset.v ? '/' + el.dataset.v : ''));
 
 // ---------- Voir un document ----------
@@ -43,8 +54,9 @@ export function viewDoc(id) {
   return head(d.titre, '#docs', `<button class="btn-top" data-act="modifierDoc" data-id="${d.id}">${ic('edit')}<span>Modifier</span></button>`) + `
   <p class="meta">${esc([d.type, fmtDate(d.date)].filter(Boolean).join(' · '))}</p>
   ${m ? `<button class="tag lien" data-go="#docs/${d.maladie}">${esc(m)}</button>` : ''}
-  ${d.resume ? `<div class="card resume"><h3>À retenir</h3><p>${nl(d.resume)}</p></div>` : ''}
-  <div class="pages-full">${d.pages.map((p, i) => p.mime === PDF
+  ${d.resume ? `<div class="card resume"><div class="enbref-h"><h3>À retenir</h3>${ecouter('#resume-txt')}</div><p id="resume-txt">${expliquer(d.resume)}</p><p class="aide">Touchez un mot souligné pour avoir son explication.</p></div>` : ''}
+  ${d.pages.length ? `<button class="btn btn-soft" data-act="envoyerDoc" data-id="${d.id}">${ic('share')} Envoyer ce document</button>` : ''}
+  <div class="pages-full espace-s">${d.pages.map((p, i) => p.mime === PDF
     ? `<button class="btn btn-line" data-act="ouvrirPdf" data-id="${p.id}">${ic('doc')} Ouvrir le PDF${d.pages.length > 1 ? ' (' + (i + 1) + ')' : ''}</button>`
     : `<img class="page-full" data-file="${p.id}" data-act="zoom" alt="Page ${i + 1}">`).join('')}</div>
   ${d.pages.length ? '<p class="aide center">Touchez une page pour l’agrandir.</p>' : '<p class="muted">Pas de photo pour ce document.</p>'}
@@ -59,6 +71,22 @@ ACTIONS.zoom = el => {
   z.className = 'zoom';
   z.innerHTML = `<img src="${el.src}" alt=""><button class="zoom-x" data-act="retour" aria-label="Fermer">${ic('close')}<span>Fermer</span></button>`;
   document.body.appendChild(z);
+};
+
+// Envoyer le document (photos ou PDF) par WhatsApp, mail… avec le partage du téléphone.
+ACTIONS.envoyerDoc = async el => {
+  const d = state.documents.find(x => x.id === el.dataset.id);
+  if (!d) return;
+  const base = d.titre.replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'document';
+  const files = [];
+  for (const [i, p] of d.pages.entries()) {
+    const b = await getFichier(p.id);
+    if (b) files.push(new File([b], `${base}${d.pages.length > 1 ? '-' + (i + 1) : ''}.${p.mime === PDF ? 'pdf' : 'jpg'}`, { type: p.mime }));
+  }
+  const texte = [d.titre, fmtDate(d.date)].filter(Boolean).join(', ');
+  if (!files.length || !navigator.canShare?.({ files })) return toast('L’envoi n’est pas possible sur ce téléphone.');
+  try { await navigator.share({ files, title: d.titre, text: texte }); }
+  catch (e) { if (e.name !== 'AbortError') toast('L’envoi n’a pas pu se faire.'); }
 };
 
 ACTIONS.ouvrirPdf = async el => {
@@ -109,7 +137,7 @@ export function viewDocEdit(id) {
         <button type="button" class="btn btn-soft" data-act="ajoutPhoto">${ic('camera')} Prendre en photo</button>
         <button type="button" class="btn btn-line" data-act="ajoutFichier">${ic('image')} Depuis la galerie</button>
       </div>
-      <p class="aide">Une photo par page. Posez la feuille à plat, dans un endroit bien éclairé.</p>
+      <p class="aide">Une photo par page. Posez la feuille à plat, dans un endroit bien éclairé. Les photos sont rendues un peu plus contrastées pour mieux se lire.</p>
     </div>
     ${champ({ k: 'titre', l: 'Nom du document', req: 1, ph: 'ex. Prise de sang, IRM du genou…' }, v.titre || '')}
     ${champ({ k: 'date', l: 'Date du document', type: 'date' }, v.date || '')}
@@ -156,7 +184,7 @@ function ajouter(fichiers) {
       try {
         if (f.type === PDF) b.pages.push({ id: uid(), mime: PDF, blob: f });
         else {
-          const grand = await reduire(f, 2200, 0.85);
+          const grand = await reduire(f, 2200, 0.85, true);
           const petit = await reduire(f, 360, 0.75);
           b.pages.push({ id: uid(), mime: 'image/jpeg', blob: grand, thumb: petit });
         }
@@ -171,7 +199,8 @@ function ajouter(fichiers) {
 }
 
 // Réduit une photo (les photos de téléphone font souvent 4 000 pixels : inutile et lourd).
-async function reduire(file, max, qualite) {
+// lisible : un peu plus de contraste et de lumière, pour qu'une feuille photographiée se lise mieux.
+async function reduire(file, max, qualite, lisible = false) {
   let src;
   try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch {
@@ -184,7 +213,9 @@ async function reduire(file, max, qualite) {
   const g = c.getContext('2d');
   g.fillStyle = '#fff';
   g.fillRect(0, 0, c.width, c.height);
+  if (lisible) g.filter = 'contrast(1.2) brightness(1.06) saturate(0.9)';
   g.drawImage(src, 0, 0, c.width, c.height);
+  g.filter = 'none';
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('image')), 'image/jpeg', qualite));
 }
 

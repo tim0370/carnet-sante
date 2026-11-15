@@ -45,6 +45,18 @@ const P = {
   upload: '<path d="M12 20V9M7.5 13.5L12 9l4.5 4.5M5 4h14"/>',
   print: '<path d="M7 9V3.5h10V9M7 17H4.5v-7.5h15V17H17"/><rect x="7" y="14" width="10" height="7" rx="1"/>',
   heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/>',
+  son: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+  share: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+  douleur: '<path d="M3 12h4l2.5-6 5 12 2.5-6H21"/>',
+  parcours: '<circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8.2 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.8"/>',
+  medecin: '<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19" cy="11" r="2"/>',
+  cloche: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  grand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  lieu: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  lune: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>',
 };
 export const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
@@ -132,7 +144,7 @@ export function confirmer({ titre, texte = '', oui = 'Oui', non = 'Annuler', dan
   return new Promise(res => {
     const bg = document.createElement('div');
     bg.className = 'dlg-bg';
-    bg.innerHTML = fr(`<div class="dlg" role="dialog" aria-modal="true"><h2>${esc(titre)}</h2>${texte ? `<p>${esc(texte)}</p>` : ''}<div class="btns"><button class="btn ${danger ? 'btn-rouge' : 'btn-main'}" data-r="1">${esc(oui)}</button><button class="btn btn-line" data-r="0">${esc(non)}</button></div></div>`);
+    bg.innerHTML = fr(`<div class="dlg" role="dialog" aria-modal="true"><h2>${esc(titre)}</h2>${texte ? `<p>${nl(texte)}</p>` : ''}<div class="btns"><button class="btn ${danger ? 'btn-rouge' : 'btn-main'}" data-r="1">${esc(oui)}</button>${non ? `<button class="btn btn-line" data-r="0">${esc(non)}</button>` : ''}</div></div>`);
     bg.addEventListener('click', e => {
       const b = e.target.closest('[data-r]');
       if (b || e.target === bg) { bg.remove(); res(!!(b && b.dataset.r === '1')); }
@@ -159,3 +171,33 @@ export async function hydrater(racine) {
 export function oublier(id) {
   for (const k of [id, id + '_t']) if (urls.has(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }
 }
+
+// Sans accents ni majuscules, pour chercher.
+export const simple = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+// Lecture à voix haute (voix française du téléphone, marche sans internet sur Android).
+let parle = null;
+export function lireTout(texte, bouton) {
+  const synth = window.speechSynthesis;
+  if (!synth) return toast('La lecture à voix haute n’est pas possible sur ce téléphone.');
+  const encours = parle;
+  synth.cancel();
+  document.querySelectorAll('.ecoute.on').forEach(b => b.classList.remove('on'));
+  if (encours && encours === bouton) { parle = null; return; }
+  const u = new SpeechSynthesisUtterance(texte.replace(/\bDr\b/g, 'Docteur'));
+  u.lang = 'fr-FR';
+  u.rate = 0.92;
+  const voix = synth.getVoices().find(v => v.lang && v.lang.startsWith('fr'));
+  if (voix) u.voice = voix;
+  u.onend = u.onerror = () => { bouton?.classList.remove('on'); if (parle === bouton) parle = null; };
+  parle = bouton || true;
+  bouton?.classList.add('on');
+  synth.speak(u);
+}
+export const arreterLecture = () => { window.speechSynthesis?.cancel(); parle = null; };
+// <button data-act="ecouter" data-cible="#id"> lit le texte de l'élément visé.
+ACTIONS.ecouter = el => {
+  const c = document.querySelector(el.dataset.cible);
+  if (c) lireTout(c.innerText, el);
+};
+export const ecouter = cible => `<button class="ecoute" data-act="ecouter" data-cible="${cible}">${ic('son')}<span>Écouter</span></button>`;

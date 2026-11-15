@@ -5,11 +5,12 @@
 const NOM = 'carnet-sante';
 let db;
 export let state;
-export const LISTES = ['allergies', 'maladies', 'traitements', 'operations', 'medecins', 'urgence', 'documents', 'rdv'];
+// journal = carnet de douleur { id: 'j' + date, date, douleur 0-10, sommeil, note } ; rappels = « À ne pas oublier » { id, quoi, quand (AAAA-MM), fait }.
+export const LISTES = ['allergies', 'maladies', 'traitements', 'operations', 'medecins', 'urgence', 'documents', 'rdv', 'journal', 'rappels'];
 
 const vide = () => ({
   v: 1, identite: {}, allergies: [], maladies: [], traitements: [], operations: [], medecins: [], urgence: [],
-  documents: [], rdv: [], reglages: { taille: 'normal' }, majFiche: null, sauvegarde: null,
+  documents: [], rdv: [], journal: [], rappels: [], reglages: { taille: 'normal' }, majFiche: null, sauvegarde: null,
 });
 
 function normaliser(s) {
