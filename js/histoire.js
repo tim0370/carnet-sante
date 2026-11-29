@@ -3,8 +3,9 @@
 // state.histoire = { accident, depuis, essaye, demande } (texte libre, écrit à la première personne).
 import { state, save } from './store.js';
 import { esc, nl, ic, cap, fmtDate, today, isoDate, head, retour, toast, ecouter, ACTIONS, FORMS } from './ui.js';
-import { bilan, phraseMalaises, SOUL_TXT } from './suivi.js';
+import { bilan, phraseMalaises, SOUL_TXT, SYMPT_TXT, frequents, nomZone } from './suivi.js';
 import { resumeMalaise } from './malaise.js';
+import { illu } from './illus.js';
 import { titreRdv, quand, cmp } from './rdv.js';
 
 const PARTIES = [
@@ -17,7 +18,7 @@ const h = () => state.histoire || {};
 export const histoireVide = () => !PARTIES.some(([k]) => (h()[k] || '').trim());
 
 export function viewHistoire() {
-  if (histoireVide()) return head('Mon histoire', '#fiche') + `<div class="empty">${ic('fiche')}<p>Écrivez une fois votre histoire : ce qui vous est arrivé, ce que vous avez depuis, ce qui a été fait, ce que vous demandez.<br>Ensuite, tendez simplement le téléphone au médecin.</p><button class="btn btn-main" data-go="#histoireedit">Écrire mon histoire</button></div>`;
+  if (histoireVide()) return head('Mon histoire', '#fiche') + `<div class="empty">${illu('histoire', 'vide')}<p>Écrivez une fois votre histoire : ce qui vous est arrivé, ce que vous avez depuis, ce qui a été fait, ce que vous demandez.<br>Ensuite, tendez simplement le téléphone au médecin.</p><button class="btn btn-main" data-go="#histoireedit">Écrire mon histoire</button></div>`;
   const nom = [state.identite.prenom, state.identite.nom].filter(Boolean).join(' ');
   return head('Mon histoire', '#fiche', `<button class="btn-top" data-go="#histoireedit">${ic('edit')}<span>Modifier</span></button>`) + `
   <p class="lead">À tendre au médecin : il la lit en une minute.</p>
@@ -50,7 +51,7 @@ export function viewPourMedecin(id) {
   const avant = state.rdv.filter(x => x !== r && x.date < r.date).sort(cmp).pop();
   const debut = avant?.date && avant.date > ilYa(90) ? avant.date : ilYa(29);
   const fin = r.date < today() ? r.date : today();
-  const b = bilan(debut, fin);
+  const b = bilan(debut, fin), f = frequents(debut, fin);
   const depuis = avant?.date === debut ? `depuis mon dernier rendez-vous (${fmtDate(debut)})` : 'ces 30 derniers jours';
   const nom = [state.identite.prenom, state.identite.nom].filter(Boolean).join(' ');
   const qs = r.questions.filter(q => !q.ok);
@@ -66,6 +67,8 @@ export function viewPourMedecin(id) {
         ${b.forts ? `<li class="fort"><b>Jours très douloureux (7 ou plus) :</b> ${b.forts}</li>` : ''}
         ${b.epuisee ? `<li class="fort"><b>Jours épuisée :</b> ${b.epuisee}</li>` : ''}
         ${b.malDormi ? `<li><b>Nuits où j’ai mal dormi :</b> ${b.malDormi}</li>` : ''}
+        ${f.sympt.length ? `<li><b>Ce qui revient :</b> ${esc(f.sympt.slice(0, 5).map(([k, n]) => `${SYMPT_TXT[k].toLowerCase()} (${n} jour${n > 1 ? 's' : ''})`).join(', '))}</li>` : ''}
+        ${f.zones.length ? `<li><b>Là où j’ai le plus souvent mal :</b> ${esc(f.zones.slice(0, 5).map(([k]) => nomZone(k).toLowerCase()).join(', '))}</li>` : ''}
         ${b.soul.length ? `<li><b>Ce qui me soulage :</b> ${esc(b.soul.slice(0, 3).map(([k, n]) => `${SOUL_TXT[k].toLowerCase()} (${n} fois)`).join(', '))}</li>` : ''}
       </ul>` : '<p class="muted">Pas de journée notée sur cette période.</p>'}
     </section>

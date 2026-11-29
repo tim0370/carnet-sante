@@ -2,6 +2,7 @@
 // Rien n'est promis : ce sont des choses à DEMANDER (médecin traitant, assistante sociale). state.demarches = { id: 'non' | 'cours' | 'fait' }.
 import { state, save } from './store.js';
 import { esc, ic, head, render, ACTIONS } from './ui.js';
+import { illu } from './illus.js';
 
 const D = [
   ['ald', 'Prise en charge à 100 % (ALD)',
@@ -28,7 +29,7 @@ const etat = id => (state.demarches || {})[id] || '';
 export const demarchesAFaire = () => D.filter(([id]) => etat(id) !== 'fait').length;
 
 export function viewDemarches() {
-  return head('Mes démarches', '#') + `<p class="lead">Des aides auxquelles vous avez peut-être droit. Rien n’est automatique : il faut les demander. Notez où vous en êtes.</p>
+  return head('Mes démarches', '#') + `${illu('demarches', 'grande')}<p class="lead">Des aides auxquelles vous avez peut-être droit. Rien n’est automatique : il faut les demander. Notez où vous en êtes.</p>
   ${D.map(([id, t, quoi, qui]) => `<section class="card demarche${etat(id) === 'fait' ? ' fait' : ''}">
     <h2>${esc(t)}</h2><p>${esc(quoi)}</p>
     <p class="qui">${ic('info')}<span>${esc(qui)}</span></p>

@@ -2,6 +2,7 @@
 import { state } from './store.js';
 import { esc, ic, head, ecouter } from './ui.js';
 import { enBref } from './fiche.js';
+import { illu } from './illus.js';
 
 const tel = t => String(t || '').replace(/[^\d+]/g, '');
 export const proches = () => state.urgence.filter(u => tel(u.tel));
@@ -10,7 +11,7 @@ export const boutonsAppel = () => proches().map(u => `<a class="btn btn-line app
 export function viewUrgence() {
   const lignes = enBref().filter(([k]) => !k.startsWith('Douleur'));
   return head('En cas d’urgence', '#') + `
-  <p class="lead">Si vous vous sentez très mal, ne restez pas seule : asseyez-vous ou allongez-vous, et appelez.</p>
+  ${illu('appel', 'grande')}<p class="lead">Si vous vous sentez très mal, ne restez pas seule : asseyez-vous ou allongez-vous, et appelez.</p>
   <a class="btn btn-rouge btn-grand" href="tel:15">${ic('phone')} Appeler le 15 (SAMU)</a>
   ${boutonsAppel() || `<button class="btn btn-line" data-go="#item/urgence/nouveau">${ic('plus')} Ajouter la personne à prévenir</button>`}
   <h2>Pour les secours</h2>

@@ -3,20 +3,33 @@ import { charger, state, save, exporter, lireSauvegarde, importer } from './stor
 import { esc, fr, ic, fmtDate, today, dans, heure, go, setRender, render, toast, confirmer, hydrater, ACTIONS, FORMS, INPUTS } from './ui.js';
 import { viewFiche, viewModifier, viewItem, ficheVide } from './fiche.js';
 import { viewDocs, viewDoc, viewDocEdit } from './documents.js';
-import { viewRdvs, viewRdv, viewRdvEdit, prochainRdv, titreRdv, quand } from './rdv.js';
+import { viewRdvs, viewRdv, viewRdvEdit, prochainRdv, titreRdv, quand, cmp } from './rdv.js';
 import { quitterGrand } from './fiche.js';
-import { blocDuJour, blocRappels, viewDouleur, viewRappels, viewRappel, viewParcours, viewMedecins } from './suivi.js';
+import { bandeSemaine, blocDuJour, blocRappels, viewDouleur, viewRappels, viewRappel, viewParcours, viewMedecins } from './suivi.js';
 import { blocPartage, partageOn, synchroniser } from './sync.js';
 import { viewMalaise, viewMalaiseVu } from './malaise.js';
-import { blocNotif, planifier } from './notif.js';
+import { blocNotif, planifier, notifOn } from './notif.js';
 import { viewHistoire, viewHistoireEdit, viewPourMedecin } from './histoire.js';
-import { viewUrgence } from './urgence.js';
+import { viewUrgence, proches } from './urgence.js';
+import { illu } from './illus.js';
+import { viewRespirer, viewDifficile, viewAide, viewChercher } from './bienetre.js';
 import { viewDemarches, demarchesAFaire } from './demarches.js';
 
-export const VERSION = '7';
+export const VERSION = '8';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------
+// Une phrase douce par jour (jamais médicale), et le dessin du moment : soleil le jour, lune le soir.
+const DOUCES = [
+  'Un pas après l’autre. Aujourd’hui compte aussi.', 'Prenez le temps qu’il faut : vous n’avez rien à prouver.', 'Vos efforts de chaque jour ont de la valeur, même les petits.',
+  'Pensez à boire un grand verre d’eau.', 'Un moment au calme vous fera du bien aujourd’hui.', 'Vous avez le droit de vous reposer.',
+  'Ce que vous notez ici aide vos médecins à mieux vous comprendre.', 'Une chose à la fois. Le reste peut attendre.', 'Vous n’êtes pas seule : votre famille est là.',
+  'Écoutez votre corps : il sait quand il faut ralentir.', 'Un peu de lumière, un peu d’air : ça compte aussi.', 'Soyez douce avec vous-même aujourd’hui.',
+  'Chaque journée notée, c’est une question de moins chez le médecin.', 'Vous faites de votre mieux, et c’est déjà beaucoup.',
+];
+const douce = () => { const d = new Date(); return DOUCES[(d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) % DOUCES.length]; };
+const moment = () => { const h = new Date().getHours(); return h < 5 || h >= 19 ? 'soir' : 'matin'; };
+
 function viewAccueil() {
   const i = state.identite;
   const r = prochainRdv();
@@ -24,12 +37,14 @@ function viewAccueil() {
   const joursSauv = state.sauvegarde ? Math.round((new Date(today()) - new Date(state.sauvegarde)) / 864e5) : Infinity;
   const rappelSauv = (nbDocs || !ficheVide()) && joursSauv > 30 && !partageOn(); // carnet partagé = déjà en double
   const aPoser = r ? r.questions.filter(q => !q.ok).length : 0;
+  const soir = moment() === 'soir';
+  const apres = rdvSansCr();
 
   return `
   <div class="hello">
-    <a class="urgence-btn" href="#urgence" data-go="#urgence">${ic('phone')}<span>Urgence</span></a>
-    <p class="date">${esc(fmtDate(today(), { jour: true, sansAnnee: true }))}</p>
-    <h1>Bonjour${i.prenom ? ' ' + esc(i.prenom) : ''}</h1>
+    <div class="hello-top"><p class="date">${esc(fmtDate(today(), { jour: true, sansAnnee: true }))}</p><a class="urgence-btn" href="#urgence" data-go="#urgence">${ic('phone')}<span>Urgence</span></a></div>
+    <h1>${soir ? 'Bonsoir' : 'Bonjour'}${i.prenom ? ' ' + esc(i.prenom) : ''}</h1>
+    <div class="hello-b">${illu(soir ? 'soir' : 'matin', 'hello-i')}<p class="douce">${esc(douce())}</p></div>
   </div>
   ${ficheVide() ? `<div class="card bienvenue"><h2>Bienvenue dans votre carnet</h2><p>Commencez par remplir votre fiche : vos maladies, vos médicaments, vos allergies. Ensuite, il suffira de la montrer à chaque nouveau médecin.</p><button class="btn btn-main" data-go="#modifier">Remplir ma fiche</button></div>` : `
   <button class="hero" data-go="#fiche">${ic('fiche')}<span class="grow"><b>Montrer ma fiche au médecin</b><span>Maladies, médicaments, allergies</span></span>${ic('chev')}</button>`}
@@ -39,12 +54,15 @@ function viewAccueil() {
       <span class="s">${esc(quand(r))}</span>
       ${aPoser ? `<span class="s accent">${aPoser} question${aPoser > 1 ? 's' : ''} à poser</span>` : '<span class="s accent">Préparer mes questions</span>'}
     </button>` : ''}
-  ${ficheVide() || state.reglages.vu5 ? '' : `<div class="card nouveau"><span class="kicker">${ic('heart')} Nouveau dans votre carnet</span>
-    <ul class="bref"><li>Chaque jour, notez aussi votre fatigue et ce qui vous soulage.</li><li>Le bouton « J’ai eu un malaise » garde la trace de vos malaises pour le médecin.</li><li>Avant un rendez-vous, un résumé est prêt à montrer.</li><li>En haut, le bouton « Urgence ».</li><li>Dans « Mes démarches », les aides à demander.</li></ul>
-    <button class="btn btn-main" data-act="vu5" data-go2="#reglages">${ic('cloche')} Activer les rappels sur le téléphone</button>
-    <button class="btn btn-line" data-act="vu5">J’ai compris</button></div>`}
+  ${apres ? `<button class="card prochain apres" data-go="#rdv/${apres.id}"><span class="kicker">Après votre rendez-vous</span><span class="t">Qu’a dit ${esc(apres.medecin || 'le médecin')} ?</span><span class="s">Notez-le maintenant, tant que c’est frais. Vous pouvez parler au lieu d’écrire.</span></button>` : ''}
   ${ficheVide() ? '' : blocDuJour({ accueil: true })}
-  ${ficheVide() ? '' : `<button class="malaise-btn" data-act="malaise">${ic('alert')}<span class="grow">J’ai eu un malaise ou un vertige</span>${ic('chev', 'chev')}</button>`}
+  ${ficheVide() ? '' : bandeSemaine()}
+  ${ficheVide() ? '' : `<div class="duo-b"><button class="malaise-btn" data-act="malaise">${ic('alert')}<span class="grow">J’ai eu un malaise</span></button><button class="malaise-btn doux-btn" data-go="#difficile">${ic('heart')}<span class="grow">Ça ne va pas aujourd’hui</span></button></div>`}
+  ${ficheVide() || state.reglages.vu8 ? '' : `<div class="card nouveau"><span class="kicker">${ic('heart')} Nouveau dans votre carnet</span>
+    <ul class="bref"><li>Dans « Ma douleur », touchez le dessin du corps là où vous avez mal.</li><li>Vous avez oublié de noter hier ? Vous pouvez le rattraper.</li><li>« Ça ne va pas aujourd’hui » : des idées douces et un exercice pour respirer.</li><li>Pour vos rendez-vous : des questions toutes prêtes et la liste des choses à emporter.</li><li>« Comment utiliser mon carnet » explique tout, en bas de l’accueil.</li></ul>
+    ${notifOn() ? '' : `<button class="btn btn-main" data-act="vu8" data-go2="#reglages">${ic('cloche')} Activer les rappels sur le téléphone</button>`}
+    <button class="btn btn-line" data-act="vu8">J’ai compris</button></div>`}
+  ${ficheVide() || proches().length ? '' : `<button class="card prochain urg-vide" data-go="#item/urgence/nouveau"><span class="kicker">${ic('phone')} En cas de besoin</span><span class="t">Ajoutez la personne à prévenir</span><span class="s">Son numéro sera à portée de main avec le bouton « Urgence ».</span></button>`}
   ${blocRappels()}
   <h2 class="titre-ic">Mon carnet</h2>
   <div class="tiles">
@@ -55,9 +73,19 @@ function viewAccueil() {
     <button class="tile t-prune" data-go="#parcours"><span class="rond">${ic('parcours')}</span><b>Mon parcours</b><span>Tout, dans l’ordre</span></button>
     <button class="tile t-gris" data-go="#reglages"><span class="rond">${ic('reglages')}</span><b>Réglages</b><span>Texte, sauvegarde</span></button>
   </div>
+  <button class="row-large" data-go="#chercher"><span class="rond t-vert">${ic('search')}</span><span class="grow"><b>Chercher dans mon carnet</b><span class="s">Un document, un médecin, une note…</span></span>${ic('chev', 'chev')}</button>
+  <button class="row-large" data-go="#respirer"><span class="rond t-bleu">${ic('lune')}</span><span class="grow"><b>Respirer quelques minutes</b><span class="s">Pour calmer la douleur et le stress</span></span>${ic('chev', 'chev')}</button>
   <button class="row-large" data-go="#demarches"><span class="rond">${ic('info')}</span><span class="grow"><b>Mes démarches et mes droits</b><span class="s">${demarchesAFaire() ? demarchesAFaire() + ' à vérifier' : 'Tout est fait'}</span></span>${ic('chev', 'chev')}</button>
+  <button class="row-large" data-go="#aide"><span class="rond t-prune">${ic('info')}</span><span class="grow"><b>Comment utiliser mon carnet</b><span class="s">Tout expliqué simplement</span></span>${ic('chev', 'chev')}</button>
   ${rappelSauv ? `<div class="card rappel">${ic('save')}<span class="grow"><b>Pensez à faire une sauvegarde</b><span class="s">${state.sauvegarde ? 'La dernière date du ' + esc(fmtDate(state.sauvegarde)) + '. ' : ''}Envoyez-la à votre fils : si le téléphone casse, rien ne sera perdu.</span><button class="btn btn-main" data-act="sauver">${ic('share')} Faire la sauvegarde</button></span></div>` : ''}
   <p class="signature">${ic('heart')}Fait par ton fils d’amour</p>`;
+}
+
+// Un rendez-vous d'hier ou d'avant-hier dont elle n'a pas encore noté ce que le médecin a dit.
+function rdvSansCr() {
+  const d = new Date(); d.setDate(d.getDate() - 3);
+  const limite = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return state.rdv.filter(r => r.date < today() && r.date >= limite && !(r.cr || '').trim()).sort(cmp).pop();
 }
 
 // Le mot de son fils, affiché une seule fois, à la toute première ouverture.
@@ -68,7 +96,7 @@ function motDAccueil() {
   m.innerHTML = fr(`<div class="mot-carte">${ic('heart', 'mot-coeur')}<p class="mot-petit">Pour que tu ne galères plus avec les médecins.</p><p class="mot-sign">Fait par ton fils d’amour</p><button class="btn btn-main" data-act="motFerme">Ouvrir mon carnet</button></div>`);
   document.body.appendChild(m);
 }
-ACTIONS.vu5 = el => { state.reglages.vu5 = true; save(); if (el.dataset.go2) go(el.dataset.go2); else render(true); };
+ACTIONS.vu8 = el => { state.reglages.vu8 = true; save(); if (el.dataset.go2) go(el.dataset.go2); else render(true); };
 ACTIONS.motFerme = () => { state.motVu = true; save(); document.querySelector('.mot')?.remove(); };
 
 // ---------- Réglages ----------
@@ -78,6 +106,9 @@ function viewReglages() {
   return `<header class="top"><button class="back" data-act="retour" data-p="#">${ic('back')}<span>Retour</span></button></header><h1>Réglages</h1>
   <h2>Taille du texte</h2>
   <div class="seg">${tailles.map(([v, l, e]) => `<button class="${v === t ? 'on' : ''}" data-act="taille" data-v="${v}"><span class="aa" style="font-size:${e}em">Aa</span>${l}</button>`).join('')}</div>
+  <h2>Écran le soir</h2>
+  <div class="seg">${[['auto', 'Sombre le soir'], ['jamais', 'Toujours clair'], ['toujours', 'Toujours sombre']].map(([v, l]) => `<button class="${(state.reglages.soir || 'auto') === v ? 'on' : ''}" data-act="soir" data-v="${v}">${l}</button>`).join('')}</div>
+  <p class="aide">Le soir, de 20 h à 7 h, un écran sombre fatigue moins les yeux.</p>
   ${blocNotif()}
   ${blocPartage()}
   <h2>Sauvegarde</h2>
@@ -93,7 +124,17 @@ function viewReglages() {
   <p class="version">Mon carnet santé · version ${VERSION}</p>`;
 }
 
-function appliquerTaille() { document.documentElement.dataset.taille = state.reglages.taille || 'normal'; }
+function appliquerTaille() { document.documentElement.dataset.taille = state.reglages.taille || 'normal'; appliquerSoir(); }
+// Écran sombre : le soir automatiquement (20 h - 7 h), ou toujours, ou jamais.
+function appliquerSoir() {
+  const v = state?.reglages?.soir || 'auto', h = new Date().getHours();
+  const sombre = v === 'toujours' || (v === 'auto' && (h >= 20 || h < 7));
+  document.documentElement.classList.toggle('sombre', sombre);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sombre ? '#1A1F22' : '#F6F1E8');
+}
+setInterval(() => { if (state) appliquerSoir(); }, 60e3);
+document.addEventListener('visibilitychange', () => { if (state && document.visibilityState === 'visible') appliquerSoir(); });
+ACTIONS.soir = el => { state.reglages.soir = el.dataset.v; save(); appliquerSoir(); render(true); };
 
 ACTIONS.taille = el => { state.reglages.taille = el.dataset.v; save(); appliquerTaille(); render(true); };
 ACTIONS.imprimerFiche = () => { go('#fiche'); setTimeout(() => window.print(), 400); };
@@ -164,7 +205,7 @@ const ROUTES = {
   '': viewAccueil, fiche: viewFiche, modifier: viewModifier, item: viewItem,
   docs: viewDocs, doc: viewDoc, docedit: viewDocEdit,
   rdvs: viewRdvs, rdv: viewRdv, rdvedit: viewRdvEdit, reglages: viewReglages,
-  douleur: viewDouleur, malaise: viewMalaise, malaisevu: viewMalaiseVu, histoire: viewHistoire, histoireedit: viewHistoireEdit, pourmedecin: viewPourMedecin, urgence: viewUrgence, demarches: viewDemarches, rappels: viewRappels, rappel: viewRappel, parcours: viewParcours, medecins: viewMedecins,
+  douleur: viewDouleur, malaise: viewMalaise, malaisevu: viewMalaiseVu, histoire: viewHistoire, histoireedit: viewHistoireEdit, pourmedecin: viewPourMedecin, urgence: viewUrgence, demarches: viewDemarches, respirer: viewRespirer, difficile: viewDifficile, aide: viewAide, chercher: viewChercher, rappels: viewRappels, rappel: viewRappel, parcours: viewParcours, medecins: viewMedecins,
 };
 
 function afficher(garderScroll) {

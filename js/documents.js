@@ -4,6 +4,7 @@
 import { state, save, putFichier, delFichier, getFichier } from './store.js';
 import { esc, ic, uid, nl, fmtDate, head, go, retour, remplacer, toast, confirmer, champ, hydrater, oublier, ecouter, simple, ACTIONS, FORMS, INPUTS } from './ui.js';
 import { expliquer } from './mots.js';
+import { illu } from './illus.js';
 
 export const TYPES = ['Compte rendu', 'Analyse de sang', 'Radio, scanner, IRM', 'Ordonnance', 'Courrier', 'Autre'];
 const PDF = 'application/pdf';
@@ -30,10 +31,10 @@ export function viewDocs(filtre = '') {
 
   const liste = docs.length
     ? `<div class="list" id="liste-docs">${docs.map(d => `<button class="row doc" data-go="#doc/${d.id}" data-q="${esc(simple([d.titre, d.type, d.resume, nomMaladie(d.maladie), fmtDate(d.date)].join(' ')))}">${vignette(d)}<span class="grow"><span class="t">${esc(d.titre)}</span><span class="s">${esc([d.type, fmtDate(d.date)].filter(Boolean).join(' · '))}</span>${!filtre && nomMaladie(d.maladie) ? `<span class="tag">${esc(nomMaladie(d.maladie))}</span>` : ''}</span>${ic('chev', 'chev')}</button>`).join('')}</div>`
-    : `<div class="empty">${ic('doc')}<p>${state.documents.length ? 'Aucun document ici pour l’instant.' : 'Aucun document pour l’instant.<br>Prenez en photo vos comptes rendus, analyses et ordonnances : vous les aurez toujours sur vous.'}</p></div>`;
+    : `<div class="empty">${illu('docs', 'vide')}<p>${state.documents.length ? 'Aucun document ici pour l’instant.' : 'Aucun document pour l’instant.<br>Prenez en photo vos comptes rendus, analyses et ordonnances : vous les aurez toujours sur vous.'}</p></div>`;
 
   const recherche = state.documents.length > 4
-    ? `<label class="cherche">${ic('search')}<input type="search" data-in="chercheDoc" placeholder="Chercher : IRM, pancréas, 2024…" autocomplete="off" aria-label="Chercher un document"></label>` : '';
+    ? `<label class="cherche">${ic('search')}<input type="search" data-in="chercheDoc" placeholder="Chercher : IRM, prise de sang, 2024…" autocomplete="off" aria-label="Chercher un document"></label>` : '';
   return head('Mes documents', '#') + `<button class="btn btn-main" data-act="nouveauDoc" data-m="${esc(filtre === 'autres' ? '' : filtre)}">${ic('camera')} Ajouter un document</button>${recherche}${chips}${liste}<p class="muted center rien" hidden>Aucun document ne correspond.</p>`;
 }
 INPUTS.chercheDoc = el => {
