@@ -107,6 +107,7 @@ export function viewFiche() {
 
   return head('Ma fiche', '#', modifier) + `
   <button class="btn btn-main noprint" data-act="grand">${ic('grand')} Montrer en grand au médecin</button>
+  <button class="btn btn-line noprint" data-go="#histoire">${ic('parcours')} Mon histoire en 1 minute</button>
   <section class="card enbref"><div class="enbref-h"><h3>En bref</h3>${ecouter('#enbref')}</div><ul id="enbref" class="bref">${enBref().map(([k, v, fort]) => `<li${fort ? ' class="fort"' : ''}>${k ? `<b>${esc(k)} :</b> ` : '<b>'}${esc(v)}${k ? '' : '</b>'}</li>`).join('')}</ul></section>
   <article class="fiche">
     <div class="fiche-id">

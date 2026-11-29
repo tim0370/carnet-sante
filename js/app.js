@@ -7,8 +7,13 @@ import { viewRdvs, viewRdv, viewRdvEdit, prochainRdv, titreRdv, quand } from './
 import { quitterGrand } from './fiche.js';
 import { blocDuJour, blocRappels, viewDouleur, viewRappels, viewRappel, viewParcours, viewMedecins } from './suivi.js';
 import { blocPartage, partageOn, synchroniser } from './sync.js';
+import { viewMalaise, viewMalaiseVu } from './malaise.js';
+import { blocNotif, planifier } from './notif.js';
+import { viewHistoire, viewHistoireEdit, viewPourMedecin } from './histoire.js';
+import { viewUrgence } from './urgence.js';
+import { viewDemarches, demarchesAFaire } from './demarches.js';
 
-export const VERSION = '4';
+export const VERSION = '5';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------
@@ -22,6 +27,7 @@ function viewAccueil() {
 
   return `
   <div class="hello">
+    <a class="urgence-btn" href="#urgence" data-go="#urgence">${ic('phone')}<span>Urgence</span></a>
     <p class="date">${esc(fmtDate(today(), { jour: true, sansAnnee: true }))}</p>
     <h1>Bonjour${i.prenom ? ' ' + esc(i.prenom) : ''}</h1>
   </div>
@@ -33,7 +39,12 @@ function viewAccueil() {
       <span class="s">${esc(quand(r))}</span>
       ${aPoser ? `<span class="s accent">${aPoser} question${aPoser > 1 ? 's' : ''} à poser</span>` : '<span class="s accent">Préparer mes questions</span>'}
     </button>` : ''}
+  ${ficheVide() || state.reglages.vu5 ? '' : `<div class="card nouveau"><span class="kicker">${ic('heart')} Nouveau dans votre carnet</span>
+    <ul class="bref"><li>Chaque jour, notez aussi votre fatigue et ce qui vous soulage.</li><li>Le bouton « J’ai eu un malaise » garde la trace de vos malaises pour le médecin.</li><li>Avant un rendez-vous, un résumé est prêt à montrer.</li><li>En haut, le bouton « Urgence ».</li><li>Dans « Mes démarches », les aides à demander.</li></ul>
+    <button class="btn btn-main" data-act="vu5" data-go2="#reglages">${ic('cloche')} Activer les rappels sur le téléphone</button>
+    <button class="btn btn-line" data-act="vu5">J’ai compris</button></div>`}
   ${ficheVide() ? '' : blocDuJour({ accueil: true })}
+  ${ficheVide() ? '' : `<button class="malaise-btn" data-act="malaise">${ic('alert')}<span class="grow">J’ai eu un malaise ou un vertige</span>${ic('chev', 'chev')}</button>`}
   ${blocRappels()}
   <h2 class="titre-ic">Mon carnet</h2>
   <div class="tiles">
@@ -44,6 +55,7 @@ function viewAccueil() {
     <button class="tile t-prune" data-go="#parcours"><span class="rond">${ic('parcours')}</span><b>Mon parcours</b><span>Tout, dans l’ordre</span></button>
     <button class="tile t-gris" data-go="#reglages"><span class="rond">${ic('reglages')}</span><b>Réglages</b><span>Texte, sauvegarde</span></button>
   </div>
+  <button class="row-large" data-go="#demarches"><span class="rond">${ic('info')}</span><span class="grow"><b>Mes démarches et mes droits</b><span class="s">${demarchesAFaire() ? demarchesAFaire() + ' à vérifier' : 'Tout est fait'}</span></span>${ic('chev', 'chev')}</button>
   ${rappelSauv ? `<div class="card rappel">${ic('save')}<span class="grow"><b>Pensez à faire une sauvegarde</b><span class="s">${state.sauvegarde ? 'La dernière date du ' + esc(fmtDate(state.sauvegarde)) + '. ' : ''}Envoyez-la à votre fils : si le téléphone casse, rien ne sera perdu.</span><button class="btn btn-main" data-act="sauver">${ic('share')} Faire la sauvegarde</button></span></div>` : ''}
   <p class="signature">${ic('heart')}Fait par ton fils d’amour</p>`;
 }
@@ -56,6 +68,7 @@ function motDAccueil() {
   m.innerHTML = fr(`<div class="mot-carte">${ic('heart', 'mot-coeur')}<p class="mot-petit">Pour que tu ne galères plus avec les médecins.</p><p class="mot-sign">Fait par ton fils d’amour</p><button class="btn btn-main" data-act="motFerme">Ouvrir mon carnet</button></div>`);
   document.body.appendChild(m);
 }
+ACTIONS.vu5 = el => { state.reglages.vu5 = true; save(); if (el.dataset.go2) go(el.dataset.go2); else render(true); };
 ACTIONS.motFerme = () => { state.motVu = true; save(); document.querySelector('.mot')?.remove(); };
 
 // ---------- Réglages ----------
@@ -65,6 +78,7 @@ function viewReglages() {
   return `<header class="top"><button class="back" data-act="retour" data-p="#">${ic('back')}<span>Retour</span></button></header><h1>Réglages</h1>
   <h2>Taille du texte</h2>
   <div class="seg">${tailles.map(([v, l, e]) => `<button class="${v === t ? 'on' : ''}" data-act="taille" data-v="${v}"><span class="aa" style="font-size:${e}em">Aa</span>${l}</button>`).join('')}</div>
+  ${blocNotif()}
   ${blocPartage()}
   <h2>Sauvegarde</h2>
   <div class="card stack">
@@ -150,7 +164,7 @@ const ROUTES = {
   '': viewAccueil, fiche: viewFiche, modifier: viewModifier, item: viewItem,
   docs: viewDocs, doc: viewDoc, docedit: viewDocEdit,
   rdvs: viewRdvs, rdv: viewRdv, rdvedit: viewRdvEdit, reglages: viewReglages,
-  douleur: viewDouleur, rappels: viewRappels, rappel: viewRappel, parcours: viewParcours, medecins: viewMedecins,
+  douleur: viewDouleur, malaise: viewMalaise, malaisevu: viewMalaiseVu, histoire: viewHistoire, histoireedit: viewHistoireEdit, pourmedecin: viewPourMedecin, urgence: viewUrgence, demarches: viewDemarches, rappels: viewRappels, rappel: viewRappel, parcours: viewParcours, medecins: viewMedecins,
 };
 
 function afficher(garderScroll) {
@@ -163,6 +177,7 @@ function afficher(garderScroll) {
   catch (e) { console.error(e); out = `<div class="card espace"><p>Un problème est survenu sur cette page.</p><button class="btn btn-main" data-act="retour" data-p="#">Revenir à l’accueil</button></div>`; }
   const o = typeof out === 'string' ? { html: out } : out;
   app.innerHTML = fr(o.html);
+  if (!garderScroll) { app.classList.remove('entree'); void app.offsetWidth; app.classList.add('entree'); }
   window.scrollTo(0, garderScroll ? y : 0);
   o.apres?.();
   hydrater(app);
@@ -187,7 +202,7 @@ window.addEventListener('popstate', () => render());
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 
-charger().then(() => { appliquerTaille(); afficher(); motDAccueil(); synchroniser(); }).catch(e => {
+charger().then(() => { appliquerTaille(); afficher(); motDAccueil(); synchroniser(); planifier(true); }).catch(e => {
   console.error(e);
   app.innerHTML = '<div class="card espace"><p>Le carnet n’a pas pu s’ouvrir. Fermez l’application et rouvrez-la.</p></div>';
 });

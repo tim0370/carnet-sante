@@ -337,3 +337,97 @@ a.btn-line { color: var(--accent); }
 .rappel-l.retard .s { color: var(--danger); font-weight: 650; }
 @media print { .ecoute, .lien-petit { display: none !important; } }
 .grand-x { white-space: nowrap; }
+
+/* ---------- Bilan du jour : choix multiples ; malaises (version 5) ---------- */
+.puces { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .4rem; }
+.puce { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.9rem; padding: .45rem 1rem; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); font-weight: 600; color: var(--ink); text-align: left; }
+.puce .ic { width: 1.1rem; height: 1.1rem; }
+.puce.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.soul { display: grid; gap: .65rem; margin-top: .7rem; }
+.soul-l { display: grid; grid-template-columns: 1fr auto; gap: .25rem .7rem; align-items: center; }
+.soul-t { font-weight: 600; }
+.soul-b { grid-column: 1 / -1; grid-row: 2; height: .7rem; border-radius: 999px; background: var(--vert); overflow: hidden; }
+.soul-b span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.soul-l b { color: var(--accent); font-size: .9rem; }
+.legende { display: flex; align-items: center; gap: .45rem; margin: 0 0 .5rem; color: var(--muted); font-size: .85rem; }
+.legende .pt, .graph .pt-malaise { fill: var(--prune-ink); background: var(--prune-ink); }
+.legende .pt { width: .6rem; height: .6rem; border-radius: 50%; flex: none; }
+.malaise-btn { display: flex; align-items: center; gap: .75rem; width: 100%; margin-top: .8rem; padding: .85rem 1.1rem; border-radius: var(--radius); background: var(--prune); color: var(--prune-ink); font-weight: 650; text-align: left; border: 1px solid color-mix(in srgb, var(--prune-ink) 18%, transparent); }
+.malaise-btn .chev { opacity: .6; }
+.pas { display: flex; gap: .4rem; margin: .4rem 0 1.1rem; }
+.pas span { flex: 1; height: .4rem; border-radius: 999px; background: var(--line); transition: background .3s; }
+.pas span.on { background: var(--accent); }
+h1.q { font-size: 1.45rem; margin: 0 0 1rem; }
+.choix { display: grid; gap: .65rem; }
+.choix-b { display: block; width: 100%; padding: 1rem 1.15rem; border-radius: var(--radius); background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow); text-align: left; }
+.choix-b b { display: block; font-size: 1.05rem; }
+.choix-b span { display: block; color: var(--muted); font-size: .9rem; margin-top: .15rem; }
+.choix-b:active { border-color: var(--accent); background: var(--accent-soft); }
+.urgence-c { margin-top: 1rem; background: var(--danger-soft); border-color: #EBC8C2; }
+.urgence-c p { margin-top: 0; }
+.dicter { display: flex; align-items: center; gap: .4rem; margin: .45rem 0 1rem; }
+.dicter .ic { width: 1.05rem; height: 1.05rem; flex: none; color: var(--accent); }
+.bascule { text-align: left; }
+.interr { position: relative; flex: none; width: 3.1rem; height: 1.8rem; border-radius: 999px; background: var(--line); transition: background .2s; }
+.interr::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+.interr.on { background: var(--accent); }
+.interr.on::after { transform: translateX(1.3rem); }
+.histoire, .pourmed { margin-top: .4rem; }
+.hsec { margin-top: 1rem; }
+.hsec h4 { margin: 0 0 .35rem; font-family: var(--serif); font-size: 1.05rem; color: var(--accent); }
+.hsec p { margin: 0; }
+.hsec.demande { padding: .8rem .9rem; border-radius: 14px; background: var(--accent-soft); }
+.hello { position: relative; }
+.urgence-btn { position: absolute; top: 26px; right: 0; display: inline-flex; align-items: center; gap: .35rem; min-height: 2.6rem; padding: 0 .95rem; border-radius: 999px; background: var(--danger-soft); color: var(--danger); font-weight: 700; font-size: .9rem; text-decoration: none; border: 1px solid #EBC8C2; }
+.urgence-btn .ic { width: 1.05rem; height: 1.05rem; }
+.btn-grand { min-height: 4rem; font-size: 1.15rem; }
+a.btn { text-decoration: none; }
+.appel { margin-top: .7rem; }
+@media print { .urgence-btn, .malaise-btn { display: none; } }
+.row-large { display: flex; align-items: center; gap: .85rem; width: 100%; margin-top: .8rem; padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: left; }
+.row-large .rond { width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--sable); color: var(--sable-ink); }
+.row-large .grow b { display: block; }
+.demarche { margin-top: .9rem; }
+.demarche h2 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.demarche > p { margin: 0 0 .6rem; }
+.demarche .qui { display: flex; gap: .5rem; padding: .7rem .8rem; border-radius: 12px; background: var(--bleu); color: var(--bleu-ink); font-size: .92rem; }
+.demarche .qui .ic { flex: none; width: 1.2rem; height: 1.2rem; margin-top: .1rem; }
+.demarche.fait { opacity: .75; }
+.seg.petit button { min-height: 2.8rem; font-size: .9rem; }
+
+/* ---------- Animations douces (version 5) : rien de rapide ni de clignotant ---------- */
+#app.entree > * { animation: monte .38s cubic-bezier(.2, .7, .3, 1) both; }
+#app.entree > *:nth-child(2) { animation-delay: .04s; }
+#app.entree > *:nth-child(3) { animation-delay: .08s; }
+#app.entree > *:nth-child(4) { animation-delay: .12s; }
+#app.entree > *:nth-child(5) { animation-delay: .16s; }
+#app.entree > *:nth-child(6) { animation-delay: .2s; }
+#app.entree > *:nth-child(n+7) { animation-delay: .24s; }
+@keyframes monte { from { opacity: 0; transform: translateY(10px); } }
+/* Chaque étape du bilan du jour arrive en douceur */
+.dujour, .choix, h1.q { animation: pose .3s ease both; }
+@keyframes pose { from { opacity: 0; transform: scale(.985); } }
+/* Tout ce qui se touche s'enfonce un peu sous le doigt */
+.row, .hero, .card[data-go], button.card, .choix-b, .puce, .echelle button, .malaise-btn, .row-large, .seg button, .urgence-btn, .etape, .back, .btn-top, .ecoute, .nbdoc {
+  transition: transform .12s ease, background-color .2s, border-color .2s, box-shadow .2s;
+}
+.row:active, .hero:active, button.card:active, .choix-b:active, .puce:active, .malaise-btn:active, .row-large:active, .seg button:active, .urgence-btn:active, .etape:active, .back:active, .btn-top:active, .ecoute:active, .nbdoc:active { transform: scale(.98); }
+.echelle button:active { transform: scale(.92); }
+/* La coche se dessine quand on vient de cocher */
+.vient .box { animation: coche .35s cubic-bezier(.3, 1.6, .5, 1); }
+.vient .box .ic path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: trace .35s .08s ease forwards; }
+@keyframes coche { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+@keyframes trace { to { stroke-dashoffset: 0; } }
+/* Barres qui poussent, puce choisie */
+.soul-b span, .graph rect { transform-origin: bottom; animation: pousse .6s cubic-bezier(.2, .7, .3, 1) both; }
+.soul-b span { transform-origin: left; animation-name: pousseH; }
+@keyframes pousse { from { transform: scaleY(0); } }
+@keyframes pousseH { from { transform: scaleX(0); } }
+.puce.on { animation: pose .2s ease; }
+.dlg { animation: pose .22s ease both; }
+.dlg-bg { animation: apparait .2s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.graph rect { transform-box: fill-box; }
+.nouveau { margin-top: 1rem; border-left: 6px solid var(--prune-ink); } .nouveau .bref { margin: .2rem 0 .9rem; }

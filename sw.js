@@ -1,10 +1,10 @@
 // Fonctionnement hors ligne (https uniquement, désactivé en local).
 // Avec internet : on prend toujours la dernière version en ligne (et on la garde de côté).
 // Sans internet : on sert la copie gardée. Augmenter VERSION et tenir FILES à jour à chaque nouveau fichier.
-const VERSION = 'carnet-4';
+const VERSION = 'carnet-5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/ui.js', 'js/store.js', 'js/fiche.js', 'js/documents.js', 'js/rdv.js', 'js/suivi.js', 'js/mots.js', 'js/sync.js',
+  'js/app.js', 'js/ui.js', 'js/store.js', 'js/fiche.js', 'js/documents.js', 'js/rdv.js', 'js/suivi.js', 'js/mots.js', 'js/sync.js', 'js/malaise.js', 'js/notif.js', 'js/histoire.js', 'js/urgence.js', 'js/demarches.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
@@ -33,5 +33,24 @@ self.addEventListener('fetch', e => {
     } catch {
       return (await c.match(r, { ignoreSearch: true })) || (r.mode === 'navigate' && await c.match('./')) || Response.error();
     }
+  })());
+});
+
+// Notifications (version 5) : le programme Cloudflare envoie { title, body, tag } ; un toucher ouvre le bon écran.
+const ECRAN = { soir: '#douleur', rdv: '#rdvs', rappels: '#rappels', fils: '#', essai: '#reglages' };
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Mon carnet santé', {
+    body: d.body || '', tag: d.tag || 'carnet', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { tag: d.tag },
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL('./' + (ECRAN[e.notification.data?.tag] || '#'), self.registration.scope).href;
+  e.waitUntil((async () => {
+    const fen = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of fen) { if ('focus' in c) { await c.focus(); if ('navigate' in c) await c.navigate(url); return; } }
+    await self.clients.openWindow(url);
   })());
 });

@@ -6,11 +6,11 @@ const NOM = 'carnet-sante';
 let db;
 export let state;
 // journal = carnet de douleur { id: 'j' + date, date, douleur 0-10, sommeil, note } ; rappels = « À ne pas oublier » { id, quoi, quand (AAAA-MM), fait }.
-export const LISTES = ['allergies', 'maladies', 'traitements', 'operations', 'medecins', 'urgence', 'documents', 'rdv', 'journal', 'rappels'];
+export const LISTES = ['allergies', 'maladies', 'traitements', 'operations', 'medecins', 'urgence', 'documents', 'rdv', 'journal', 'rappels', 'malaises'];
 
 const vide = () => ({
   v: 1, identite: {}, allergies: [], maladies: [], traitements: [], operations: [], medecins: [], urgence: [],
-  documents: [], rdv: [], journal: [], rappels: [], reglages: { taille: 'normal' }, majFiche: null, sauvegarde: null,
+  documents: [], rdv: [], journal: [], rappels: [], malaises: [], reglages: { taille: 'normal' }, majFiche: null, sauvegarde: null,
 });
 
 function normaliser(s) {
@@ -49,11 +49,11 @@ export async function charger() {
 }
 
 // Carnet partagé (sync.js) : prévenu après chaque enregistrement, pour envoyer les changements.
-let apresSave = null;
-export const surSave = f => { apresSave = f; };
+const apresSave = [];
+export const surSave = f => { apresSave.push(f); };
 
 export function save(sansPartage) {
-  if (!sansPartage) apresSave?.();
+  if (!sansPartage) for (const f of apresSave) f();
   return req('etat', 'readwrite', st => st.put(state, 'state')).catch(e => {
     console.error(e);
     alert('Impossible d’enregistrer : la mémoire du téléphone est peut-être pleine.');

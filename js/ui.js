@@ -56,6 +56,7 @@ const P = {
   grand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   lieu: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   lune: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+  micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>',
 };
 export const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -201,3 +202,8 @@ ACTIONS.ecouter = el => {
   if (c) lireTout(c.innerText, el);
 };
 export const ecouter = cible => `<button class="ecoute" data-act="ecouter" data-cible="${cible}">${ic('son')}<span>Écouter</span></button>`;
+
+// Animation de la coche : seul l'élément qu'on vient de toucher se dessine (pas tous à chaque affichage).
+let marque = '';
+export const marquer = id => { marque = id; };
+export const vient = id => { if (id && id === marque) { marque = ''; return ' vient'; } return ''; };

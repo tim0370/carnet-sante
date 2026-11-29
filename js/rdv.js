@@ -1,7 +1,7 @@
 // Rendez-vous : préparer ses questions avant, noter ce que le médecin a dit après.
 // Un rendez-vous = { id, date, heure, medecin, lieu, motif, questions: [{ t, ok }], ressenti, cr }.
 import { state, save } from './store.js';
-import { esc, ic, uid, cap, fmtDate, today, isoDate, dans, heure, head, retour, remplacer, render, toast, confirmer, champ, ecouter, MOIS_COURT, ACTIONS, FORMS, INPUTS } from './ui.js';
+import { marquer, vient, esc, ic, uid, cap, fmtDate, today, isoDate, dans, heure, head, retour, remplacer, render, toast, confirmer, champ, ecouter, MOIS_COURT, ACTIONS, FORMS, INPUTS } from './ui.js';
 import { bilan, phraseBilan } from './suivi.js';
 
 // « Ce qui a changé » depuis le rendez-vous précédent (ou sur 30 jours s'il n'y en a pas).
@@ -59,7 +59,7 @@ export function viewRdv(id) {
   const r = state.rdv.find(x => x.id === id);
   if (!r) return head('Rendez-vous introuvable', '#rdvs') + '<p class="muted">Ce rendez-vous a été supprimé.</p>';
   const futur = r.date >= today();
-  const questions = r.questions.map((q, i) => `<div class="row q${q.ok ? ' fait' : ''}">
+  const questions = r.questions.map((q, i) => `<div class="row q${q.ok ? ' fait' : ''}${vient(r.id + '-' + i)}">
       <button class="qbtn" data-act="qCocher" data-id="${r.id}" data-i="${i}"><span class="box">${q.ok ? ic('check') : ''}</span><span class="t">${esc(q.t)}</span></button>
       <button class="qx" data-act="qSuppr" data-id="${r.id}" data-i="${i}" aria-label="Supprimer cette question">${ic('close')}</button>
     </div>`).join('');
@@ -70,7 +70,8 @@ export function viewRdv(id) {
     ${r.medecin && r.motif ? `<p>${esc(r.motif)}</p>` : ''}
     ${r.lieu ? `<p class="s">${esc(r.lieu)}</p>` : ''}
   </div>
-  ${futur ? `<a class="btn btn-line espace-s" href="${esc(lienAgenda(r))}" target="_blank" rel="noopener">${ic('cal')} Ajouter à mon agenda</a>` : ''}
+  <button class="btn btn-main espace-s" data-go="#pourmedecin/${r.id}">${ic('fiche')} Résumé à montrer au médecin</button>
+  ${futur ? `<a class="btn btn-line" href="${esc(lienAgenda(r))}" target="_blank" rel="noopener">${ic('cal')} Ajouter à mon agenda</a>` : ''}
   ${depuisAvant(r)}
   <h2>Mes questions pour le médecin</h2>
   <p class="aide">Notez-les dès qu’elles vous viennent. Pendant le rendez-vous, touchez une question pour la cocher.</p>
@@ -78,7 +79,7 @@ export function viewRdv(id) {
     <form class="row qajout" data-form="qAjout" data-id="${r.id}"><input name="q" placeholder="Écrire une question…" autocomplete="off" autocapitalize="sentences" required><button class="btn btn-soft" type="submit" aria-label="Ajouter la question">${ic('plus')}</button></form>
   </div>
   <h2>Comment je me sens</h2>
-  <textarea data-in="rdvTexte" data-id="${r.id}" data-k="ressenti" placeholder="Symptômes, douleurs, ce qui a changé depuis la dernière fois…">${esc(r.ressenti)}</textarea>
+  <textarea data-in="rdvTexte" data-id="${r.id}" data-k="ressenti" placeholder="Symptômes, douleurs, ce qui a changé depuis la dernière fois…">${esc(r.ressenti)}</textarea><p class="aide dicter">${ic('micro')} Pas envie d’écrire ? Touchez le micro du clavier et parlez.</p>
   <h2>Ce que le médecin m’a dit</h2>
   <textarea data-in="rdvTexte" data-id="${r.id}" data-k="cr" placeholder="À noter après : résultats, changement de traitement, prochain rendez-vous…">${esc(r.cr)}</textarea>
   <button class="btn btn-main espace" data-go="#fiche">${ic('fiche')} Montrer ma fiche au médecin</button>
@@ -133,6 +134,7 @@ ACTIONS.qCocher = el => {
   const q = trouver(el)?.questions[+el.dataset.i];
   if (!q) return;
   q.ok = !q.ok;
+  if (q.ok) marquer(el.dataset.id + '-' + el.dataset.i);
   save();
   render(true);
 };
