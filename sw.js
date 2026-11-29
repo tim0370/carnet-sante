@@ -1,7 +1,7 @@
-﻿// Fonctionnement hors ligne (https uniquement, dÃ©sactivÃ© en local).
-// Avec internet : on prend toujours la derniÃ¨re version en ligne (et on la garde de cÃ´tÃ©).
-// Sans internet : on sert la copie gardÃ©e. Augmenter VERSION et tenir FILES Ã  jour Ã  chaque nouveau fichier.
-const VERSION = 'carnet-6';
+// Fonctionnement hors ligne (https uniquement, désactivé en local).
+// Avec internet : on prend toujours la dernière version en ligne (et on la garde de côté).
+// Sans internet : on sert la copie gardée. Augmenter VERSION et tenir FILES à jour à chaque nouveau fichier.
+const VERSION = 'carnet-7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/ui.js', 'js/store.js', 'js/fiche.js', 'js/documents.js', 'js/rdv.js', 'js/suivi.js', 'js/mots.js', 'js/sync.js', 'js/malaise.js', 'js/notif.js', 'js/histoire.js', 'js/urgence.js', 'js/demarches.js',
@@ -36,12 +36,12 @@ self.addEventListener('fetch', e => {
   })());
 });
 
-// Notifications (version 5) : le programme Cloudflare envoie { title, body, tag } ; un toucher ouvre le bon Ã©cran.
+// Notifications (version 5) : le programme Cloudflare envoie { title, body, tag } ; un toucher ouvre le bon écran.
 const ECRAN = { soir: '#douleur', rdv: '#rdvs', rappels: '#rappels', fils: '#', essai: '#reglages' };
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Mon carnet santÃ©', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Mon carnet santé', {
     body: d.body || '', tag: d.tag || 'carnet', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { tag: d.tag },
   }));
 });
