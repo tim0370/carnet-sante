@@ -48,7 +48,12 @@ export async function charger() {
   try { navigator.storage?.persist?.(); } catch { /* pas grave */ }
 }
 
-export function save() {
+// Carnet partagé (sync.js) : prévenu après chaque enregistrement, pour envoyer les changements.
+let apresSave = null;
+export const surSave = f => { apresSave = f; };
+
+export function save(sansPartage) {
+  if (!sansPartage) apresSave?.();
   return req('etat', 'readwrite', st => st.put(state, 'state')).catch(e => {
     console.error(e);
     alert('Impossible d’enregistrer : la mémoire du téléphone est peut-être pleine.');
@@ -58,6 +63,7 @@ export function save() {
 export const putFichier = (id, blob) => req('fichiers', 'readwrite', st => st.put(blob, id));
 export const getFichier = id => req('fichiers', 'readonly', st => st.get(id));
 export const delFichier = id => req('fichiers', 'readwrite', st => st.delete(id));
+export const clesFichiers = () => req('fichiers', 'readonly', st => st.getAllKeys());
 
 const enDataUrl = b => new Promise((res, rej) => {
   const r = new FileReader();

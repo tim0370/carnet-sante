@@ -6,8 +6,9 @@ import { viewDocs, viewDoc, viewDocEdit } from './documents.js';
 import { viewRdvs, viewRdv, viewRdvEdit, prochainRdv, titreRdv, quand } from './rdv.js';
 import { quitterGrand } from './fiche.js';
 import { blocDuJour, blocRappels, viewDouleur, viewRappels, viewRappel, viewParcours, viewMedecins } from './suivi.js';
+import { blocPartage, partageOn, synchroniser } from './sync.js';
 
-export const VERSION = '3';
+export const VERSION = '4';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------
@@ -16,7 +17,7 @@ function viewAccueil() {
   const r = prochainRdv();
   const nbDocs = state.documents.length;
   const joursSauv = state.sauvegarde ? Math.round((new Date(today()) - new Date(state.sauvegarde)) / 864e5) : Infinity;
-  const rappelSauv = (nbDocs || !ficheVide()) && joursSauv > 30;
+  const rappelSauv = (nbDocs || !ficheVide()) && joursSauv > 30 && !partageOn(); // carnet partagé = déjà en double
   const aPoser = r ? r.questions.filter(q => !q.ok).length : 0;
 
   return `
@@ -64,9 +65,10 @@ function viewReglages() {
   return `<header class="top"><button class="back" data-act="retour" data-p="#">${ic('back')}<span>Retour</span></button></header><h1>Réglages</h1>
   <h2>Taille du texte</h2>
   <div class="seg">${tailles.map(([v, l, e]) => `<button class="${v === t ? 'on' : ''}" data-act="taille" data-v="${v}"><span class="aa" style="font-size:${e}em">Aa</span>${l}</button>`).join('')}</div>
+  ${blocPartage()}
   <h2>Sauvegarde</h2>
   <div class="card stack">
-    <p>Vos informations sont gardées uniquement dans ce téléphone. Elles ne sont envoyées nulle part.</p>
+    <p>${partageOn() ? 'Vos informations sont dans ce téléphone. Une copie chiffrée, que seuls vous et votre fils pouvez lire, sert à recevoir ce qu’il vous envoie.' : 'Vos informations sont gardées uniquement dans ce téléphone. Elles ne sont envoyées nulle part.'}</p>
     <p>Faites une sauvegarde de temps en temps et envoyez-la à votre fils (WhatsApp, mail…) : si le téléphone est perdu, cassé ou changé, elle permet de tout retrouver.</p>
     <p class="s">${state.sauvegarde ? 'Dernière sauvegarde : ' + esc(fmtDate(state.sauvegarde)) : 'Aucune sauvegarde pour l’instant.'}</p>
     <button class="btn btn-main" data-act="sauver">${ic('save')} Créer et envoyer une sauvegarde</button>
@@ -185,7 +187,7 @@ window.addEventListener('popstate', () => render());
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 
-charger().then(() => { appliquerTaille(); afficher(); motDAccueil(); }).catch(e => {
+charger().then(() => { appliquerTaille(); afficher(); motDAccueil(); synchroniser(); }).catch(e => {
   console.error(e);
   app.innerHTML = '<div class="card espace"><p>Le carnet n’a pas pu s’ouvrir. Fermez l’application et rouvrez-la.</p></div>';
 });
