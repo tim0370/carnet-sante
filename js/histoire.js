@@ -8,10 +8,10 @@ import { resumeMalaise } from './malaise.js';
 import { titreRdv, quand, cmp } from './rdv.js';
 
 const PARTIES = [
-  ['accident', 'Ce qui m’est arrivé', 'ex. En mars 2024, j’ai reçu un choc à la tête au travail…'],
-  ['depuis', 'Ce que j’ai depuis', 'ex. Douleurs du cou, vertiges quand je tourne la tête, grande fatigue…'],
-  ['essaye', 'Ce qui a déjà été fait', 'ex. IRM, scanner, centre antidouleur, kiné…'],
-  ['demande', 'Ce que je demande aujourd’hui', 'ex. Que l’on cherche pourquoi je fais des malaises…'],
+  ['accident', 'Ce qui m’est arrivé', 'ex. Ce qui a tout déclenché, et quand…'],
+  ['depuis', 'Ce que j’ai depuis', 'ex. Mes douleurs, ce qui me gêne au quotidien…'],
+  ['essaye', 'Ce qui a déjà été fait', 'ex. Examens, traitements, spécialistes vus…'],
+  ['demande', 'Ce que je demande aujourd’hui', 'ex. Ce que j’attends de ce médecin…'],
 ];
 const h = () => state.histoire || {};
 export const histoireVide = () => !PARTIES.some(([k]) => (h()[k] || '').trim());

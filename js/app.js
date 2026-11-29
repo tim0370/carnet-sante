@@ -1,4 +1,4 @@
-// Point d'entrée : accueil, réglages, et l'aiguillage entre les écrans.
+﻿// Point d'entrée : accueil, réglages, et l'aiguillage entre les écrans.
 import { charger, state, save, exporter, lireSauvegarde, importer } from './store.js';
 import { esc, fr, ic, fmtDate, today, dans, heure, go, setRender, render, toast, confirmer, hydrater, ACTIONS, FORMS, INPUTS } from './ui.js';
 import { viewFiche, viewModifier, viewItem, ficheVide } from './fiche.js';
@@ -13,7 +13,7 @@ import { viewHistoire, viewHistoireEdit, viewPourMedecin } from './histoire.js';
 import { viewUrgence } from './urgence.js';
 import { viewDemarches, demarchesAFaire } from './demarches.js';
 
-export const VERSION = '5';
+export const VERSION = '6';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------
