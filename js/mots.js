@@ -57,6 +57,8 @@ const L = {
 const cle = k => k.toLowerCase();
 const DICO = new Map(Object.entries(L).map(([k, v]) => [cle(k), v]));
 const def = k => { let v = DICO.get(cle(k)); while (typeof v === 'string') v = DICO.get(cle(v.slice(1))); return v; };
+// Pour Lou : chaque mot du lexique avec son explication [mot, [titre, texte]] (les variantes comprises).
+export const lexique = () => Object.keys(L).map(k => [k, def(k)]).filter(([, d]) => d);
 const motif = new RegExp(`(?<![\\p{L}\\d-])(${Object.keys(L).sort((a, b) => b.length - a.length).map(k => esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\d])`, 'giu');
 
 // Texte brut -> HTML où chaque mot connu (une fois par texte) est un bouton.

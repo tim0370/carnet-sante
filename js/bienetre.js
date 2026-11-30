@@ -73,10 +73,11 @@ const GUIDE = [
   ['doc', 'Mes documents', 'Prenez en photo vos courriers et vos examens. Votre fils peut aussi vous en envoyer depuis son ordinateur.'],
   ['son', 'Écouter', 'Le bouton « Écouter » lit le texte à voix haute. Pratique quand les yeux sont fatigués.'],
   ['micro', 'Parler au lieu d’écrire', 'Dans une case où il faut écrire, touchez le petit micro du clavier et parlez : le téléphone écrit pour vous.'],
+  ['medecin', 'Poser une question à Lou', 'Touchez la petite soignante en haut de l’accueil. Demandez-lui un document, un rendez-vous, ou un mot à expliquer : elle répond avec ce qu’il y a dans votre carnet.'],
   ['reglages', 'Écrire plus gros', 'Dans les Réglages, choisissez « Grand » ou « Très grand » : tout le carnet grossit.'],
 ];
 export function viewAide() {
-  return head('Comment utiliser mon carnet', '#') + `${illu('aide', 'grande')}<p class="lead">Tout ce qu’il faut savoir, en 8 points.</p><button class="ecoute" data-act="ecouter" data-cible="#guide">${ic('son')}<span>Tout écouter</span></button>
+  return head('Comment utiliser mon carnet', '#') + `${illu('aide', 'grande')}<p class="lead">Tout ce qu’il faut savoir, en ${GUIDE.length} points.</p><button class="ecoute" data-act="ecouter" data-cible="#guide">${ic('son')}<span>Tout écouter</span></button>
   <div id="guide" class="guide espace-s">${GUIDE.map(([i, t, s], n) => `<div class="card gpas"><span class="gnum">${n + 1}</span><span class="grow"><b>${ic(i)} ${t}</b><span>${s}</span></span></div>`).join('')}</div>`;
 }
 

@@ -14,8 +14,10 @@ import { viewUrgence, proches } from './urgence.js';
 import { illu } from './illus.js';
 import { viewRespirer, viewDifficile, viewAide, viewChercher } from './bienetre.js';
 import { viewDemarches, demarchesAFaire } from './demarches.js';
+import { viewLou, louAccueil, blocLou } from './assistant.js';
+import { iaWarm } from './ia.js';
 
-export const VERSION = '8';
+export const VERSION = '9';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------
@@ -43,7 +45,7 @@ function viewAccueil() {
   return `
   <div class="hello">
     <div class="hello-top"><p class="date">${esc(fmtDate(today(), { jour: true, sansAnnee: true }))}</p><a class="urgence-btn" href="#urgence" data-go="#urgence">${ic('phone')}<span>Urgence</span></a></div>
-    <h1>${soir ? 'Bonsoir' : 'Bonjour'}${i.prenom ? ' ' + esc(i.prenom) : ''}</h1>
+    <div class="hello-l"><h1>${soir ? 'Bonsoir' : 'Bonjour'}${i.prenom ? ' ' + esc(i.prenom) : ''}</h1>${ficheVide() ? '' : louAccueil()}</div>
     <div class="hello-b">${illu(soir ? 'soir' : 'matin', 'hello-i')}<p class="douce">${esc(douce())}</p></div>
   </div>
   ${ficheVide() ? `<div class="card bienvenue"><h2>Bienvenue dans votre carnet</h2><p>Commencez par remplir votre fiche : vos maladies, vos médicaments, vos allergies. Ensuite, il suffira de la montrer à chaque nouveau médecin.</p><button class="btn btn-main" data-go="#modifier">Remplir ma fiche</button></div>` : `
@@ -109,6 +111,7 @@ function viewReglages() {
   <h2>Écran le soir</h2>
   <div class="seg">${[['auto', 'Sombre le soir'], ['jamais', 'Toujours clair'], ['toujours', 'Toujours sombre']].map(([v, l]) => `<button class="${(state.reglages.soir || 'auto') === v ? 'on' : ''}" data-act="soir" data-v="${v}">${l}</button>`).join('')}</div>
   <p class="aide">Le soir, de 20 h à 7 h, un écran sombre fatigue moins les yeux.</p>
+  ${blocLou()}
   ${blocNotif()}
   ${blocPartage()}
   <h2>Sauvegarde</h2>
@@ -205,7 +208,7 @@ const ROUTES = {
   '': viewAccueil, fiche: viewFiche, modifier: viewModifier, item: viewItem,
   docs: viewDocs, doc: viewDoc, docedit: viewDocEdit,
   rdvs: viewRdvs, rdv: viewRdv, rdvedit: viewRdvEdit, reglages: viewReglages,
-  douleur: viewDouleur, malaise: viewMalaise, malaisevu: viewMalaiseVu, histoire: viewHistoire, histoireedit: viewHistoireEdit, pourmedecin: viewPourMedecin, urgence: viewUrgence, demarches: viewDemarches, respirer: viewRespirer, difficile: viewDifficile, aide: viewAide, chercher: viewChercher, rappels: viewRappels, rappel: viewRappel, parcours: viewParcours, medecins: viewMedecins,
+  douleur: viewDouleur, malaise: viewMalaise, malaisevu: viewMalaiseVu, histoire: viewHistoire, histoireedit: viewHistoireEdit, pourmedecin: viewPourMedecin, urgence: viewUrgence, demarches: viewDemarches, respirer: viewRespirer, difficile: viewDifficile, aide: viewAide, chercher: viewChercher, lou: viewLou, rappels: viewRappels, rappel: viewRappel, parcours: viewParcours, medecins: viewMedecins,
 };
 
 function afficher(garderScroll) {
@@ -243,7 +246,7 @@ window.addEventListener('popstate', () => render());
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 
-charger().then(() => { appliquerTaille(); afficher(); motDAccueil(); synchroniser(); planifier(true); }).catch(e => {
+charger().then(() => { appliquerTaille(); afficher(); motDAccueil(); synchroniser(); planifier(true); iaWarm(); }).catch(e => {
   console.error(e);
   app.innerHTML = '<div class="card espace"><p>Le carnet n’a pas pu s’ouvrir. Fermez l’application et rouvrez-la.</p></div>';
 });

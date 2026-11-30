@@ -1,10 +1,10 @@
 // Fonctionnement hors ligne (https uniquement, désactivé en local).
 // Avec internet : on prend toujours la dernière version en ligne (et on la garde de côté).
 // Sans internet : on sert la copie gardée. Augmenter VERSION et tenir FILES à jour à chaque nouveau fichier.
-const VERSION = 'carnet-8';
+const VERSION = 'carnet-9';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/ui.js', 'js/store.js', 'js/fiche.js', 'js/documents.js', 'js/rdv.js', 'js/suivi.js', 'js/mots.js', 'js/sync.js', 'js/malaise.js', 'js/notif.js', 'js/histoire.js', 'js/urgence.js', 'js/demarches.js', 'js/illus.js', 'js/bienetre.js',
+  'js/app.js', 'js/ui.js', 'js/store.js', 'js/fiche.js', 'js/documents.js', 'js/rdv.js', 'js/suivi.js', 'js/mots.js', 'js/sync.js', 'js/malaise.js', 'js/notif.js', 'js/histoire.js', 'js/urgence.js', 'js/demarches.js', 'js/illus.js', 'js/bienetre.js', 'js/assistant.js', 'js/comprendre.js', 'js/ia.js', 'ia/tok.js', 'ia/core.js', 'ia/liste.json',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
@@ -16,13 +16,21 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k !== VERSION && !k.startsWith('carnet-ia')).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
   const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  const u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin) return;
+  // La mémoire de Lou (ia/, ~435 Mo) a son propre cache, rempli par js/ia.js : jamais copiée dans le cache de l'app.
+  // Un téléchargement (« ?v= ») ou la liste fraîche (« ?fresh= ») va toujours au réseau.
+  if (/\/ia\/(modele|vocab|sujets|ort)/.test(u.pathname) || /[?&](v|fresh)=/.test(u.search) && u.pathname.includes('/ia/')) {
+    if (/[?&](v|fresh)=/.test(u.search)) return;
+    e.respondWith(caches.open('carnet-ia-1').then(c => c.match(u.origin + u.pathname)).then(hit => hit || fetch(r)));
+    return;
+  }
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
     try {

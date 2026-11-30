@@ -558,3 +558,79 @@ html[data-taille="tres"] .seg { grid-template-columns: 1fr; }
 .tiles > *, .medecin-b > * { min-width: 0; }
 .tile b { overflow-wrap: anywhere; hyphens: auto; }
 @media (max-width: 380px) { .medecin-b { grid-template-columns: 1fr; } html[data-taille="grande"] .tiles { grid-template-columns: 1fr; } }
+
+/* ---------- Version 9 : Lou, l'assistant du carnet ---------- */
+.lou { display: block; overflow: visible; }
+.lou .lou-corps { transform-box: fill-box; transform-origin: 50% 100%; animation: lou-flotte 3.4s ease-in-out infinite; }
+@keyframes lou-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.lou .lou-ombre { fill: rgba(21, 90, 93, .22); transform-box: fill-box; transform-origin: center; animation: lou-ombre 3.4s ease-in-out infinite; }
+@keyframes lou-ombre { 50% { transform: scaleX(.8); opacity: .6; } }
+.lou .lou-yeux { animation: lou-regarde 9s ease-in-out infinite; }
+@keyframes lou-regarde { 0%, 40%, 100% { transform: translate(0, 0); } 47%, 58% { transform: translate(-4px, 1px); } 66%, 78% { transform: translate(4px, -1px); } }
+.lou .lou-oeil { fill: #fff; transform-box: fill-box; transform-origin: center; animation: lou-cligne 4.6s infinite; transition: opacity .2s; }
+@keyframes lou-cligne { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+.lou .lou-rire { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; opacity: 0; transition: opacity .2s; }
+.lou.joie .lou-oeil { opacity: 0; } .lou.joie .lou-rire { opacity: 1; }
+.lou .lou-points circle { fill: #7FB5AE; opacity: 0; }
+.lou.pense .lou-points circle { animation: lou-point2 1.2s ease-in-out infinite; }
+.lou.pense .lou-points circle:nth-child(2) { animation-delay: .2s; } .lou.pense .lou-points circle:nth-child(3) { animation-delay: .4s; }
+@keyframes lou-point2 { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.lou.pense .lou-yeux { animation: none; transform: translate(4px, -5px); }
+.lou.pense .lou-corps { animation: lou-penche 1.6s ease-in-out infinite; }
+@keyframes lou-penche { 50% { transform: rotate(-4deg) translateY(-3px); } }
+.lou-acc:active .lou .lou-corps, .lou-tete .lou:active .lou-corps { animation: lou-touche .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes lou-touche { 30% { transform: scale(1.08, .92); } 60% { transform: scale(.96, 1.05); } }
+
+/* Sur l'accueil : à droite du « Bonjour », avec sa petite bulle */
+.hello-l { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.hello-l h1 { min-width: 0; }
+.lou-acc { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 0; background: none; border: 0; margin-top: .25rem; }
+.lou-m { width: 6.4rem; height: 6rem; margin-bottom: -.4rem; }
+.lou-bulle { max-width: 7.6rem; padding: .3rem .6rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--accent-dark); font-size: .78rem; font-weight: 650; line-height: 1.25; text-align: center; }
+html[data-taille="tres"] .lou-m { width: 4.6rem; height: 4.35rem; }
+html[data-taille="tres"] .lou-bulle { font-size: .7rem; max-width: 6rem; }
+
+/* La discussion */
+.lou-tete { display: flex; align-items: center; gap: .9rem; margin: .3rem 0 1rem; }
+.lou-g { width: 6rem; height: 5.65rem; flex: none; }
+.lou-dit { margin: 0 0 .25rem; font-family: var(--serif); font-size: 1.15rem; line-height: 1.35; color: var(--accent-dark); }
+.lou-tete .aide { margin: 0; }
+.fil { display: flex; flex-direction: column; gap: .8rem; margin-bottom: .9rem; }
+.msg { display: flex; gap: .55rem; align-items: flex-start; animation: lou-vient .3s ease both; scroll-margin-top: 1rem; }
+@keyframes lou-vient { from { opacity: 0; transform: translateY(8px); } }
+.msg.elle { justify-content: flex-end; }
+.msg.elle p { max-width: 82%; margin: 0; padding: .7rem .95rem; border-radius: 18px 18px 4px 18px; background: var(--accent); color: #fff; line-height: 1.4; overflow-wrap: anywhere; }
+.msg.lou .lou-p { width: 2.9rem; height: 2.75rem; flex: none; }
+.msg.lou .b { flex: 1; min-width: 0; padding: .8rem .95rem; border-radius: 4px 18px 18px 18px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.msg.lou .txt p { margin: 0 0 .5rem; line-height: 1.45; overflow-wrap: anywhere; }
+.msg.lou .txt p:last-child { margin-bottom: 0; }
+.msg.lou .txt .s, .msg.lou .txt p.s { color: var(--muted); font-size: .9rem; }
+.msg.lou .txt .bref { margin: .2rem 0 .5rem; }
+.msg.lou .txt .list { margin: .4rem 0 .2rem; box-shadow: none; }
+.msg .cite { padding: .55rem .8rem; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; }
+.lou-btns { display: flex; flex-direction: column; gap: .5rem; margin-top: .75rem; }
+.lou-btns .btn { width: 100%; justify-content: flex-start; text-align: left; }
+.lou-btns .btn .s { color: var(--muted); font-weight: 500; font-size: .85rem; margin-left: .3rem; }
+.lou-bas { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem .8rem; margin-top: .7rem; }
+.lou-bas .lien-petit { margin: 0; font-size: .82rem; color: var(--muted); }
+.doc-lou .ic:first-child { color: var(--accent); flex: none; }
+.msg.pense .b { flex: none; padding: .85rem 1.1rem; }
+.points { display: inline-flex; gap: .35rem; }
+.points i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); opacity: .3; animation: lou-point 1.1s infinite; }
+.points i:nth-child(2) { animation-delay: .18s; } .points i:nth-child(3) { animation-delay: .36s; }
+@keyframes lou-point { 40% { opacity: 1; transform: translateY(-3px); } }
+.lou-puces { margin-bottom: .9rem; }
+.lou-champ { position: sticky; bottom: 0; display: flex; gap: .5rem; padding: .6rem 0 .5rem; background: var(--bg); z-index: 2; }
+.lou-champ input { flex: 1; min-width: 0; border-radius: 999px; padding-left: 1.1rem; }
+.lou-envoi { flex: none; width: 3.3rem; min-height: 3.3rem; padding: 0; border-radius: 50%; justify-content: center; }
+.lou-envoi .ic { margin: 0; }
+.barre { height: .6rem; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+.barre i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .4s ease; }
+html.sombre .msg.elle p { background: #2C6669; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .lou .lou-corps, .lou .lou-ombre, .lou .lou-yeux, .lou .lou-oeil, .msg, .points i { animation: none; } }
+.msg.lou .txt span.s { display: inline; }
+/* Sur petit écran ou très gros texte, Lou passe sous le « Bonjour » au lieu de couper le prénom */
+.hello-l { flex-wrap: wrap; }
+.hello-l h1 { flex: 1 1 0; min-width: min-content; overflow-wrap: normal; }
+html[data-taille="tres"] .hello-l .lou-acc, html[data-taille="grande"] .hello-l .lou-acc { flex-direction: row; margin-top: 0; }
+html[data-taille="tres"] .hello-l .lou-bulle, html[data-taille="grande"] .hello-l .lou-bulle { max-width: none; }

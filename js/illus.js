@@ -129,3 +129,25 @@ export function corps(zones = [], act = 'zone') {
   return `<div class="corps"><svg viewBox="0 0 260 256" role="group" aria-label="Touchez là où vous avez mal">${face}${dos}</svg>
     <div class="corps-l"><span>De face</span><span>De dos</span></div></div>`;
 }
+
+// Lou, l'assistante du carnet (version 9) : un petit personnage tout rond (une tête qui flotte, comme le coach
+// d'Ascension), bleu-vert, avec une petite coiffe de soignant à croix et de grands yeux doux.
+// .lou.joie = yeux qui sourient ; .lou.pense = elle réfléchit (elle penche, trois petits points). Animations en CSS.
+let nLou = 0;
+export function lou(cls = '') {
+  const k = 'lou' + (++nLou);
+  return `<svg class="lou ${cls}" viewBox="0 0 140 132" aria-hidden="true" focusable="false">
+  <defs><radialGradient id="${k}t" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#9FDCD2"/><stop offset=".5" stop-color="#2E8E89"/><stop offset="1" stop-color="#155A5D"/></radialGradient>
+    <linearGradient id="${k}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4EFEC"/></linearGradient></defs>
+  <ellipse class="lou-ombre" cx="70" cy="125" rx="30" ry="4.5"/>
+  <g class="lou-corps">
+    <circle cx="70" cy="66" r="46" fill="url(#${k}t)"/>
+    <ellipse cx="53" cy="44" rx="15" ry="8.5" fill="#fff" opacity=".18" transform="rotate(-24 53 44)"/>
+    <g class="lou-coiffe"><path d="M40 30 Q70 11 100 30 L96 41 Q70 31 44 41 Z" fill="url(#${k}c)"/>
+      <path d="M70 19.5v12M64 25.5h12" stroke="#D9534F" stroke-width="3.6" stroke-linecap="round"/></g>
+    <ellipse cx="47" cy="83" rx="7" ry="4" fill="#FF8E8A" opacity=".7"/><ellipse cx="93" cy="83" rx="7" ry="4" fill="#FF8E8A" opacity=".7"/>
+    <g class="lou-yeux"><rect class="lou-oeil" x="51" y="60" width="10" height="20" rx="5"/><rect class="lou-oeil" x="79" y="60" width="10" height="20" rx="5"/>
+      <path class="lou-rire" d="M50 72 Q56 63 62 72 M78 72 Q84 63 90 72"/></g>
+  </g>
+  <g class="lou-points"><circle cx="118" cy="18" r="3.2"/><circle cx="128" cy="11" r="2.4"/><circle cx="135" cy="5.5" r="1.7"/></g></svg>`;
+}

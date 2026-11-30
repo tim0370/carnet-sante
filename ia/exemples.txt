@@ -1,0 +1,445 @@
+# Phrases d'exemple de Lou, l'assistant du carnet : « # sujet » puis une phrase par ligne, écrites comme on parle
+# (fautes et dictée comprises). Jamais de détail réel sur une personne : ce fichier est public.
+# Après un ajout, depuis sante-ia : node fabriquer.mjs (refait sujets.bin et liste.json).
+
+# trouver
+ou j'ai mis l'ordonnance
+la coloscopie
+mon IRM
+où est mon document
+où je trouve ma prise de sang
+il est où le compte rendu
+tu peux me montrer mon IRM
+montre moi le courrier du docteur
+ouvre mon ordonnance
+je cherche ma radio
+retrouve moi le scanner de l'année dernière
+où sont mes analyses
+j'arrive pas à retrouver le papier de l'hôpital
+où j'ai rangé le compte rendu de l'opération
+affiche moi la dernière prise de sang
+je voudrais voir mon échographie
+où est le résultat de la biopsie
+tu peux m'ouvrir le document du gastro
+montre moi mes documents
+la lettre du neurologue elle est où
+je veux voir le compte rendu de mars
+où est mon dernier examen
+trouve moi l'ordonnance du médecin traitant
+c'est où les résultats du scanner
+retrouve le papier de la coloscopie
+je veux regarder ma mammographie
+il est où le document de 2024
+montre la radio du dos
+ouvre le courrier de l'endocrinologue
+où il est mon bilan sanguin
+où sont les photos de mes papiers
+je trouve plus mon compte rendu
+tu peux me sortir le document sur mon pancréas
+
+# resume
+tu peux me faire un résumé du document sur mon IRM
+résume moi le compte rendu du gastro
+qu'est-ce que dit mon scanner
+qu'est ce qu'il dit le courrier du neurologue
+fais moi un résumé de ma prise de sang
+c'est quoi l'essentiel de ce document
+raconte moi ce qu'il y a dans le compte rendu
+en gros qu'est-ce qu'il dit mon examen
+qu'est-ce qu'il faut retenir de ma biopsie
+explique moi mon compte rendu
+le résultat de ma prise de sang il dit quoi
+je comprends rien à ce papier tu peux me le résumer
+qu'est ce que ça dit sur mon pancréas
+dis moi ce qu'il y a d'écrit dans le courrier
+résumé de l'IRM du cou
+qu'est ce que disait la coloscopie
+ma radio elle montre quoi
+fais un résumé de mon dernier examen
+c'était quoi les résultats de l'échographie
+qu'est ce qu'ils ont trouvé au scanner
+lis moi le résumé de mon document
+qu'est-ce que conclut le médecin dans son compte rendu
+le compte rendu de l'opération ça dit quoi
+résume le document de l'hôpital
+ce que dit ma mammographie
+
+# expliquer
+tu peux m'expliquer ce que c'est une coloscopie
+explique moi ce que veut dire ce mot
+c'est quoi une IRM
+qu'est-ce que ça veut dire bien différenciée
+explique moi ce mot
+c'est quoi un scanner
+ça veut dire quoi grade 1
+c koi une écho endoscopie
+qu'est ce que c'est la fibromyalgie
+explique moi ce que c'est le pancréas
+que veut dire biopsie
+c'est quoi un kyste
+qu'est-ce qu'un endocrinologue
+définition de ganglion
+je comprends pas le mot cœlioscopie
+c'est quoi le Ki-67
+ça sert à quoi une coloscopie
+qu'est ce que c'est un TEP scanner
+explique moi diverticules
+c'est quoi ce médicament
+le mot polypes ça veut dire quoi
+c'est quoi un rhumatologue
+que signifie ACR 2
+explique moi simplement ce que c'est un EMG
+c'est quoi la rectocolite
+
+# pourquoi
+pourquoi j'ai mal au ventre
+pourquoi j'ai des vertiges
+pourquoi je suis tout le temps fatiguée
+d'où vient ma douleur
+pourquoi j'ai ça
+pourquoi j'ai cette maladie
+pourquoi j'ai mal à la tête tout le temps
+pourquoi je dors mal
+d'où viennent mes malaises
+c'est à cause de quoi mes douleurs
+pourquoi j'ai mal au dos
+pourquoi ça me fait mal quand je mange
+pourquoi j'ai des fourmillements
+pourquoi on m'a fait cet examen
+pourquoi j'ai une pancréatite
+pourquoi mon bras n'a plus de force
+pourquoi je tombe
+quelle est la cause de ma fatigue
+pourquoi j'ai mal à la mâchoire
+pourquoi le médecin m'a donné ça
+pourquoi j'ai du diabète
+pourquoi je dois passer une IRM
+pourquoi j'ai toujours froid
+pourquoi ma douleur revient
+d'où vient ma maladie
+
+# rdv
+c'est quand mon prochain rendez-vous
+j'ai rendez-vous quand
+quand est-ce que je vois le docteur
+mon prochain rdv c'est quand
+j'ai un rendez-vous cette semaine
+quand je dois voir le gastro
+c'est quand le prochain rendez-vous chez le neurologue
+à quelle heure mon rendez-vous
+j'ai quoi comme rendez-vous
+quels sont mes prochains rendez-vous
+j'ai un rendez vous demain
+c'est quel jour mon rendez-vous à l'hôpital
+quand est mon examen
+quand je retourne chez le médecin
+mon rendez vous de la semaine prochaine
+est-ce que j'ai rendez-vous lundi
+dans combien de jours mon rendez-vous
+mes rendez-vous du mois
+je vois qui bientôt
+quand dois je retourner à l'hôpital
+
+# medecindit
+qu'est-ce qu'il a dit le médecin la dernière fois
+qu'a dit le gastro
+qu'est ce que m'a dit le neurologue
+ce que le docteur m'a dit au dernier rendez-vous
+le médecin il avait dit quoi
+qu'est-ce qu'on m'a dit à l'hôpital
+qu'est ce qu'elle a dit la rhumatologue
+le dernier rendez vous ça avait donné quoi
+qu'est ce qu'il m'avait expliqué le docteur
+je me rappelle plus ce qu'a dit le médecin
+il avait dit quoi l'endocrinologue
+qu'est ce qui s'est dit au dernier rendez-vous
+le docteur Martin il m'avait dit quoi
+ça avait donné quoi chez le spécialiste
+qu'est ce que j'ai noté après mon rendez-vous
+
+# appeler
+c'est quoi le numéro du docteur
+je veux appeler mon médecin
+appelle le gastro
+le téléphone du neurologue
+donne moi le numéro de l'hôpital
+comment je joins le docteur Martin
+je dois appeler mon médecin traitant
+quel est le numéro de mon généraliste
+appeler le cabinet
+j'ai besoin d'appeler la rhumatologue
+le numéro de mon fils
+appelle mon fils
+téléphone du médecin
+tu as le numéro du dentiste
+je veux prendre rendez-vous il faut que j'appelle
+
+# adresse
+c'est où mon rendez-vous
+mon rendez-vous c'est où
+c'est où le cabinet du docteur
+l'adresse du gastro
+comment je vais à mon rendez-vous
+où se trouve l'hôpital
+c'est quoi l'adresse de mon rendez-vous
+où est le cabinet du neurologue
+montre moi le chemin pour aller chez le médecin
+il habite où le docteur
+l'adresse de la clinique
+comment aller à mon prochain rendez-vous
+
+# medicaments
+quels médicaments je prends
+c'est quoi mon traitement
+je prends quoi comme médicament
+qu'est ce que je dois prendre le matin
+mes médicaments
+liste de mes cachets
+j'ai quel traitement en ce moment
+c'est quoi mes comprimés
+combien je dois en prendre
+mon ordonnance en cours c'est quoi
+à quelle heure je prends mon médicament
+mes traitements actuels
+
+# maladies
+quelles sont mes maladies
+qu'est-ce que j'ai comme maladie
+c'est quoi mes problèmes de santé
+mes maladies
+j'ai quoi comme diagnostic
+qu'est ce qu'on m'a trouvé
+dis moi ce que j'ai
+c'est quoi ma maladie
+mes problèmes de santé en ce moment
+de quoi je suis malade
+
+# bilan
+comment j'ai été ce mois-ci
+comment ça s'est passé cette semaine
+ma douleur ces derniers temps
+est ce que ça va mieux
+comment va ma douleur
+c'est mieux ou moins bien qu'avant
+mon bilan du mois
+j'ai eu mal combien de jours
+comment j'ai dormi ce mois-ci
+est-ce que j'ai été fatiguée cette semaine
+résume moi mon mois
+ça s'améliore ou pas
+combien de malaises j'ai eu
+comment je vais en ce moment
+mes derniers jours ça donne quoi
+fais moi le point sur ma santé
+
+# soulage
+qu'est-ce qui me soulage le plus
+qu'est ce qui m'aide quand j'ai mal
+qu'est-ce qui calme ma douleur
+ce qui marche le mieux pour moi
+qu'est-ce qui me fait du bien
+comment je peux me soulager
+qu'est ce que je fais quand j'ai mal d'habitude
+qu'est ce qui m'a aidée ces derniers temps
+ce qui me soulage
+quoi faire pour avoir moins mal
+
+# noter
+je veux noter ma douleur
+j'ai mal aujourd'hui
+noter ma journée
+je veux faire mon bilan du jour
+enregistre ma douleur
+j'ai eu une mauvaise journée je veux le noter
+aujourd'hui j'ai très mal
+je veux remplir ma journée
+noter comment je me sens
+ma douleur aujourd'hui c'est 7
+j'ai oublié de noter hier
+je voudrais écrire comment s'est passée ma journée
+
+# malaise
+j'ai eu un vertige
+j'ai fait un malaise
+je me suis évanouie
+la tête m'a tourné
+je suis tombée
+j'ai perdu connaissance
+tout tournait autour de moi
+je me suis sentie partir
+j'ai eu un malaise en montant les escaliers
+j'ai encore eu des vertiges ce matin
+je veux noter un malaise
+j'ai eu la tête qui tourne en me levant
+
+# grave
+c'est grave docteur
+est ce que c'est grave
+c'est grave si j'ai mal au bras
+est-ce que je dois m'inquiéter
+c'est normal d'avoir mal comme ça
+est-ce que c'est dangereux
+c'est grave d'avoir des vertiges
+est-ce que c'est un cancer
+j'ai peur que ce soit grave
+c'est normal que je sois si fatiguée
+est-ce que ma maladie est grave
+est ce que je vais guérir
+c'est inquiétant ce résultat
+c'est mauvais ce qu'il y a dans mon compte rendu
+est-ce que je dois aller aux urgences pour ça
+
+# urgence
+au secours
+j'ai très mal à la poitrine
+je me sens vraiment très mal
+j'arrive plus à respirer
+appelle le samu
+il faut appeler les pompiers
+je vais tomber
+urgence
+j'étouffe
+je ne sens plus mon bras
+appelle le 15
+je suis tombée et je n'arrive pas à me relever
+j'ai une douleur horrible d'un coup
+aide moi vite
+
+# question
+je veux demander au médecin pourquoi j'ai mal
+ajoute une question pour mon rendez-vous
+note cette question pour le docteur
+il faut que je pense à demander les résultats
+question pour le gastro est-ce que je dois refaire un examen
+je veux lui demander si je peux arrêter le médicament
+rajoute à mes questions la fatigue
+pense à me faire demander pour la prise de sang
+écris une question pour mon prochain rendez-vous
+je voudrais demander au neurologue pour mes vertiges
+
+# rappels
+qu'est ce que je ne dois pas oublier
+mes rappels
+j'ai des examens à faire
+qu'est-ce que je dois faire bientôt
+c'est quoi la prochaine prise de sang à faire
+il y a quelque chose à faire ce mois-ci
+mes choses à ne pas oublier
+qu'est ce que j'ai à faire
+est-ce que j'ai oublié un examen
+rappelle moi ce que je dois faire
+
+# histoire
+mon histoire
+montre mon histoire au médecin
+je veux raconter mon histoire
+où est mon histoire en une minute
+ce qui m'est arrivé depuis le début
+mon parcours depuis l'accident
+je dois tout réexpliquer au nouveau médecin
+qu'est-ce que je dis au nouveau docteur
+
+# fiche
+montre ma fiche
+ma fiche médicale
+je veux montrer ma fiche au médecin
+mes allergies
+je suis allergique à quoi
+la fiche pour le docteur
+ouvre ma fiche
+mes informations médicales
+qu'est-ce que je montre au médecin
+mes opérations
+
+# moral
+je suis triste
+j'en ai marre
+j'ai pas le moral
+je n'en peux plus
+j'ai peur
+je suis angoissée
+ça ne va pas aujourd'hui
+je suis épuisée de tout ça
+je me sens seule
+je pleure tout le temps
+je suis découragée
+j'ai envie de rien
+je stresse pour mon rendez-vous
+c'est trop dur
+
+# respirer
+je veux respirer
+aide moi à me calmer
+un exercice pour me détendre
+je suis stressée aide moi à respirer
+comment je me calme
+je voudrais me relaxer
+faire un exercice de respiration
+j'ai besoin de souffler
+
+# demarches
+c'est quoi l'ALD
+est ce que j'ai droit au 100 %
+comment avoir la carte de stationnement
+la MDPH c'est quoi
+comment me faire rembourser le taxi
+j'ai droit à des aides
+c'est quoi la complémentaire santé solidaire
+comment je fais pour l'accident du travail
+qui peut m'aider pour les papiers
+la sécu rembourse quoi
+mes droits
+je voudrais voir une assistante sociale
+mes démarches
+
+# aide
+qu'est-ce que tu sais faire
+tu sers à quoi
+comment tu marches
+qu'est ce que je peux te demander
+aide moi
+comment ça marche ce carnet
+tu peux faire quoi
+qui es-tu
+comment on utilise l'application
+je comprends pas comment faire
+
+# bonjour
+bonjour
+bonsoir
+salut
+coucou
+bonjour Lou
+hello
+ça va Lou
+bonjour comment ça va
+coucou toi
+bonne journée
+
+# merci
+merci
+merci beaucoup
+super merci
+d'accord
+ok
+très bien
+c'est gentil
+parfait
+merci Lou
+génial
+
+# off
+quel temps fait-il demain
+raconte moi une blague
+qui a gagné le match
+quelle heure est-il
+fais moi une recette
+c'est quoi la capitale de l'Espagne
+mets de la musique
+appelle un taxi
+combien coûte une baguette
+quel jour on est
+tu connais une bonne série
+écris un message à ma sœur
+traduis en anglais
+quel est le prix de l'essence
