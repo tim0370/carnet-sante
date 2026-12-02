@@ -17,7 +17,7 @@ import { viewDemarches, demarchesAFaire } from './demarches.js';
 import { viewLou, louAccueil, blocLou } from './assistant.js';
 import { iaWarm } from './ia.js';
 
-export const VERSION = '12';
+export const VERSION = '13';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------

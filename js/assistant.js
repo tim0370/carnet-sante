@@ -8,7 +8,7 @@ import { esc, nl, ic, uid, cap, fmtDate, today, dans, head, go, toast, ecouter, 
 import { lou } from './illus.js';
 import { expliquer } from './mots.js';
 import { motsCles, documentsPour, medecinsPour, maladiesPour, motsDuLexique, motDemande, quandDit, clair } from './comprendre.js';
-import { iaSujet, iaVecteur, iaPrete, iaState, iaOn, iaStart, iaWarm, enWifi } from './ia.js';
+import { iaSujet, iaVecteur, iaPrete, iaState, iaOn, iaStart, iaWarm, enWifi, iaPossible } from './ia.js';
 import { prochainRdv, titreRdv, quand, cmp, medecinDe } from './rdv.js';
 import { bilan, phraseBilan, SOUL_TXT, rappelsActifs } from './suivi.js';
 import { proches } from './urgence.js';
@@ -393,6 +393,7 @@ export function blocLou() {
 function blocLouIn() {
   const S = iaState(), c = state.reglages.lou || {};
   let h = `<p>${NOM} répond à vos questions avec ce qu’il y a dans votre carnet. Elle marche sans internet et n’envoie rien : ce qu’elle ne comprend pas reste dans votre carnet partagé, que seuls vous et votre fils pouvez lire.</p>`;
+  if (!iaPossible()) return h + `<p class="s">${ic('check')} Sur ce téléphone, ${NOM} comprend vos questions grâce aux mots que vous écrivez. Rien à télécharger.</p>`;
   if (S.st === 'ready') h += `<p class="s">${ic('check')} ${NOM} comprend bien les questions, même écrites vite ou avec des fautes.</p>`;
   else if (S.st === 'dl' || S.st === 'load') h += `<p class="s">${S.st === 'dl' ? `${NOM} apprend à mieux comprendre : ${S.pct} %` : 'Presque prête…'}</p><div class="barre"><i style="width:${S.st === 'dl' ? S.pct : 100}%"></i></div><p class="aide">Ça continue tant que le carnet est ouvert.</p>`;
   else {

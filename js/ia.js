@@ -32,7 +32,12 @@ export function enWifi() {
   return c.type === 'wifi' || c.type === 'ethernet';
 }
 
+// Le modèle demande près de 1 Go de mémoire au chargement : trop pour un téléphone, qui fermait le carnet
+// toutes les 30 secondes (02/12/2026). Sur téléphone, Lou comprend avec les mots-clés (comprendre.js).
+export const iaPossible = () => !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+
 export function iaStart() {
+  if (!iaPossible()) return Promise.resolve();
   if (loading) return loading;
   loading = (async () => {
     try {
@@ -116,6 +121,11 @@ export async function iaSujet(text, kw) {
 
 // Démarrage discret : déjà téléchargée = on la charge ; pas encore = seulement en Wi-Fi (sauf si coupée dans les réglages).
 export function iaWarm() {
+  if (!iaPossible()) {
+    // Libère la place prise par un ancien téléchargement (environ 435 Mo), une seule fois.
+    if (!cfg().libere) { cfg().libere = Date.now(); cfg().pret = 0; save(); try { if (typeof caches !== 'undefined') caches.delete(IA_CACHE); } catch { /* rien */ } }
+    return;
+  }
   if (cfg().non) return;
   setTimeout(() => { if (st === 'off' && (cfg().pret || enWifi())) iaStart(); }, 4000);
 }
