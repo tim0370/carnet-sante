@@ -17,7 +17,7 @@ import { viewDemarches, demarchesAFaire } from './demarches.js';
 import { viewLou, louAccueil, blocLou } from './assistant.js';
 import { iaWarm } from './ia.js';
 
-export const VERSION = '10';
+export const VERSION = '11';
 const app = document.getElementById('app');
 
 // ---------- Accueil ----------
@@ -111,6 +111,9 @@ function viewReglages() {
   <h2>Écran le soir</h2>
   <div class="seg">${[['auto', 'Sombre le soir'], ['jamais', 'Toujours clair'], ['toujours', 'Toujours sombre']].map(([v, l]) => `<button class="${(state.reglages.soir || 'auto') === v ? 'on' : ''}" data-act="soir" data-v="${v}">${l}</button>`).join('')}</div>
   <p class="aide">Le soir, de 20 h à 7 h, un écran sombre fatigue moins les yeux.</p>
+  <h2>Musique au démarrage</h2>
+  <div class="seg">${[['1', 'Avec musique'], ['0', 'Sans musique']].map(([v, l]) => `<button class="${musique() === v ? 'on' : ''}" data-act="musique" data-v="${v}">${l}</button>`).join('')}</div>
+  <p class="aide">Quand le carnet s’ouvre, des fleurs apparaissent avec une petite musique. Touchez l’écran pour passer.</p>
   ${blocLou()}
   ${blocNotif()}
   ${blocPartage()}
@@ -137,6 +140,9 @@ function appliquerSoir() {
 }
 setInterval(() => { if (state) appliquerSoir(); }, 60e3);
 document.addEventListener('visibilitychange', () => { if (state && document.visibilityState === 'visible') appliquerSoir(); });
+// Musique des fleurs du démarrage : propre à ce téléphone, lue par index.html avant le reste de l'app.
+const musique = () => { try { return localStorage.getItem('carnet-sante.musique') === '0' ? '0' : '1'; } catch { return '1'; } };
+ACTIONS.musique = el => { try { localStorage.setItem('carnet-sante.musique', el.dataset.v); } catch { /* rien */ } render(true); };
 ACTIONS.soir = el => { state.reglages.soir = el.dataset.v; save(); appliquerSoir(); render(true); };
 
 ACTIONS.taille = el => { state.reglages.taille = el.dataset.v; save(); appliquerTaille(); render(true); };
