@@ -40,7 +40,7 @@ export function iaStart() {
       try { await navigator.storage?.persist?.(); } catch { /* rien */ }
       if (cacheOk()) {
         const c = await caches.open(IA_CACHE);
-        const same = async (hit, x) => { if (!hit) return false; if (x.n < 2e6) return (await hit.clone().arrayBuffer()).byteLength === x.n; const n = hit.headers.get('X-N'); return !n || +n === x.n; };
+        const same = async (hit, x) => { if (!hit) return false; if (x.h) return hit.headers.get('X-H') === x.h; if (x.n < 2e6) return (await hit.clone().arrayBuffer()).byteLength === x.n; const n = hit.headers.get('X-N'); return !n || +n === x.n; };
         const miss = [];
         for (const x of L) if (!(await same(await c.match(BASE + x.f), x))) miss.push(x);
         if (miss.length) {
@@ -48,7 +48,7 @@ export function iaStart() {
           const total = miss.reduce((a, x) => a + x.n, 0);
           let got = 0;
           for (const x of miss) {
-            const r = await fetch(BASE + x.f + '?v=' + x.n, { cache: 'no-store' });
+            const r = await fetch(BASE + x.f + '?v=' + (x.h || x.n), { cache: 'no-store' });
             if (!r.ok || !r.body) throw new Error('Téléchargement impossible (' + x.f + ')');
             const rd = r.body.getReader(), parts = [];
             for (;;) {
@@ -58,7 +58,7 @@ export function iaStart() {
               const p = Math.min(99, Math.floor((got / total) * 100));
               if (p !== pct) { pct = p; tell(); }
             }
-            await c.put(BASE + x.f, new Response(new Blob(parts), { headers: { 'Content-Type': x.f.endsWith('.mjs') ? 'text/javascript' : 'application/octet-stream', 'X-N': String(x.n) } }));
+            await c.put(BASE + x.f, new Response(new Blob(parts), { headers: { 'Content-Type': x.f.endsWith('.mjs') ? 'text/javascript' : 'application/octet-stream', 'X-N': String(x.n), 'X-H': x.h || '' } }));
           }
         }
       }

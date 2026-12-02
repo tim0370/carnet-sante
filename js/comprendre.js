@@ -17,7 +17,7 @@ const R = {
   expliquer: [[/\b(c est quoi|c est quoi un|qu est ce que c est|qu est ce qu un|qu est ce qu une|ca veut dire|veut dire quoi|signifie|explique|definition|comprends pas le mot|ca sert a quoi)\b/, 3]],
   pourquoi: [[/\b(pourquoi|d ou (vient|viennent)|a cause de quoi|la cause)\b/, 3]],
   rdv: [[/\b(rendez vous|quand (je vois|je dois voir|est ce que je vois|je retourne|dois je)|consultation|je vois qui)\b/, 2], [/\b(prochain|quand|quel jour|heure)\b/, 1]],
-  medecindit: [[/\b(a dit|m a dit|avait dit|m avait|a explique|ca avait donne|s est dit|j ai note apres)\b/, 3]],
+  medecindit: [[/\b(a dit|m a dit|avait dit|m avait|a explique|ca avait donne|s est dit|j ai note apres|en pense|en pensait|en a pense|pense quoi|son avis|l avis)\b/, 3]],
   appeler: [[/\b(numero|telephone|appeler|appelle|joindre)\b/, 3]],
   adresse: [[/\b(adresse|cabinet|comment (y aller|aller|je vais)|chemin|il habite|se trouve l hopital|clinique)\b/, 3]],
   medicaments: [[/\b(medicament|traitement|cachet|comprime|pilule|je prends quoi|dois prendre|ordonnance en cours)/, 3]],

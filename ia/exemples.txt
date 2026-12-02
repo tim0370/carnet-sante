@@ -156,6 +156,16 @@ qu'est ce qui s'est dit au dernier rendez-vous
 le docteur Martin il m'avait dit quoi
 ça avait donné quoi chez le spécialiste
 qu'est ce que j'ai noté après mon rendez-vous
+le professeur il en pense quoi
+le Pr Durand t'en pense quoi
+qu'est ce qu'il en pense le docteur
+le docteur Martin il en pense quoi de moi
+il pense quoi de mon état le médecin
+qu'est-ce qu'elle en pense la gastro
+et le spécialiste il en a pensé quoi
+le professeur Bernard il a dit quoi sur moi
+c'est quoi l'avis du médecin
+quel est l'avis du professeur
 
 # appeler
 c'est quoi le numéro du docteur
