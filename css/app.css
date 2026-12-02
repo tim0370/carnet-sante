@@ -635,18 +635,11 @@ html.sombre .msg.elle p { background: #2C6669; color: #fff; }
 html[data-taille="tres"] .hello-l .lou-acc, html[data-taille="grande"] .hello-l .lou-acc { flex-direction: row; margin-top: 0; }
 html[data-taille="tres"] .hello-l .lou-bulle, html[data-taille="grande"] .hello-l .lou-bulle { max-width: none; }
 
-/* Version 11 : démarrage en fleurs (index.html). Fond noir, vidéo au milieu ; à la fin, les deux moitiés de la
-   dernière image s'écartent comme des branches et le fond noir s'efface sur l'accueil. */
-#intro { position: fixed; inset: 0; z-index: 100000; background: #000; display: grid; place-items: center; overflow: hidden; cursor: pointer; transition: background-color .7s ease .15s; }
-#intro video { width: 100%; max-width: 900px; display: block; }
-#intro canvas { position: fixed; display: none; pointer-events: none; }
-#intro .ig { clip-path: inset(0 50% 0 0); }
-#intro .id { clip-path: inset(0 0 0 50%); }
-#intro.coupe video { visibility: hidden; }
-#intro.coupe canvas { display: block; }
-#intro.ouvre { background-color: rgba(0, 0, 0, 0); }
-#intro.ouvre .ig { animation: introG .95s cubic-bezier(.55, 0, .35, 1) forwards; }
-#intro.ouvre .id { animation: introD .95s cubic-bezier(.55, 0, .35, 1) forwards; }
-#intro.ouvre:not(.coupe) { transition-delay: 0s; }
-@keyframes introG { to { transform: translateX(-62%) scale(1.25) rotate(-4deg); opacity: 0; filter: blur(3px); } }
-@keyframes introD { to { transform: translateX(62%) scale(1.25) rotate(4deg); opacity: 0; filter: blur(3px); } }
+/* Version 12 : démarrage en fleurs dessiné par js/intro.js (tiges, fleurs, croix, titre, pollen). */
+#intro { position: fixed; inset: 0; z-index: 100000; background: radial-gradient(ellipse at 50% 40%, #12302F 0%, #0B1819 62%); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+#intro svg, #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#intro canvas { pointer-events: none; }
+#intro .ititre { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--serif); font-weight: 600; font-size: min(1.6rem, 7.2vw); color: #F6F1E8; opacity: 0; text-shadow: 0 0 18px rgba(143, 227, 211, .35); }
+#intro .ipasser { position: absolute; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom)); text-align: center; font-size: .8rem; color: rgba(255, 255, 255, .32); opacity: 0; transition: opacity .4s; }
+#intro.sort { transition: opacity .5s ease, transform .5s ease; opacity: 0; transform: scale(1.04); pointer-events: none; }
+#intro.vite { transition-duration: .24s; }
